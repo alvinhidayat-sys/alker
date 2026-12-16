@@ -169,9 +169,9 @@ input[type=number]{-moz-appearance:textfield}
 
 <script>
 /* ===================== KONFIGURASI ===================== */
-// Tempel URL Web App Google Apps Script (berakhiran /exec) di sini.
-// Kosong = mode lokal (data tersimpan di browser saja, untuk uji coba).
-const API_URL = "";
+// URL Web App Google Apps Script (berakhiran /exec)
+const API_URL = "https://script.google.com/macros/s/AKfycbxCMfgdgQD0fOxakx-XYDDmItpcHZRl4wfVDwjhVsXDnfTpvXCHc1nKwdt6NEKqQ9l4/exec";
+function setStatus(ok){ const m = $("#mode"); m.textContent = ok ? "● Terhubung Google Sheet" : "● Gagal terhubung"; m.className = "pill " + (ok ? "g" : "r"); }
 
 /* ===================== DATA MASTER ===================== */
 const UNITS = ["Manado","Kotamobagu","Gorontalo","Palu","Toli-Toli","Luwuk"];
@@ -208,29 +208,20 @@ function buildIndex(){
 async function loadDB(){
   loading(true);
   try{
-    if (!API_URL){ DB = JSON.parse(localStorage.getItem("alker_local") || "[]"); }
-    else{
-      const r = await fetch(API_URL + "?action=read");
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.error || "Gagal membaca data");
-      DB = j.rows;
-    }
-    buildIndex();
-  }catch(e){ toast("Gagal memuat data: " + e.message, true); }
+    const r = await fetch(API_URL + "?action=read");
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "Gagal membaca data");
+    DB = j.rows;
+    buildIndex(); setStatus(true);
+  }catch(e){ setStatus(false); toast("Gagal memuat data: " + e.message, true); }
   loading(false);
 }
 async function saveDB(payload){
-  if (!API_URL){
-    DB = DB.filter(r => !(r.tahun===payload.tahun && r.bulan===payload.bulan && r.unit===payload.unit && r.team===payload.team));
-    for (const x of payload.rows) DB.push({tahun:payload.tahun,bulan:payload.bulan,unit:payload.unit,team:payload.team,itemId:x.itemId,kategori:x.kategori,realisasi:x.realisasi,keterangan:x.keterangan});
-    localStorage.setItem("alker_local", JSON.stringify(DB));
-  }else{
-    const r = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"save", ...payload})});
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || "Gagal menyimpan");
-    DB = DB.filter(r => !(r.tahun===payload.tahun && r.bulan===payload.bulan && r.unit===payload.unit && r.team===payload.team));
-    for (const x of payload.rows) DB.push({tahun:payload.tahun,bulan:payload.bulan,unit:payload.unit,team:payload.team,itemId:x.itemId,kategori:x.kategori,realisasi:x.realisasi,keterangan:x.keterangan});
-  }
+  const r = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"save", ...payload})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "Gagal menyimpan");
+  DB = DB.filter(r => !(r.tahun===payload.tahun && r.bulan===payload.bulan && r.unit===payload.unit && r.team===payload.team));
+  for (const x of payload.rows) DB.push({tahun:payload.tahun,bulan:payload.bulan,unit:payload.unit,team:payload.team,itemId:x.itemId,kategori:x.kategori,realisasi:x.realisasi,keterangan:x.keterangan});
   buildIndex();
 }
 
@@ -590,8 +581,7 @@ async function exportKur(res, list, kendList){
 
 /* ===================== INIT ===================== */
 (async function(){
-  $("#mode").textContent = API_URL ? "● Terhubung Google Sheet" : "● Mode lokal (uji coba)";
-  $("#mode").className = "pill " + (API_URL ? "g" : "y");
+  $("#mode").textContent = "● Menghubungkan…";
   if (innerWidth > 760){ $("#monDet").open = true; $("#kurDet").open = true; }
   initInputFilters();
   await loadDB();
