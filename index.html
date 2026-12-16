@@ -2,7 +2,8 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5fa5">
 <title>Ceklist Sarana, Peralatan &amp; APD</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <style>
@@ -70,6 +71,57 @@ tr.low td.pc{color:var(--bad);font-weight:700}
 .hide{display:none!important}
 .fmt td,.fmt th{font-size:13px}
 .fmt .ttl{text-align:center;font-weight:800;font-size:15px;border:0;background:none;color:var(--txt)}
+
+/* ===== stepper & kartu (semua layar) ===== */
+.stp{display:inline-flex;align-items:center;gap:6px}
+.sb{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#e7eef6;font-size:20px;font-weight:700;color:var(--pri-d);cursor:pointer;line-height:1;padding:0;touch-action:manipulation}
+.sb:active{background:#cfe0f1}
+.mn{display:none}.hint{display:none}
+nav .ic{display:none}
+details.flt>summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+details.flt>summary::-webkit-details-marker{display:none}
+details.flt>summary::before{content:"▸";color:var(--pri);transition:.2s}
+details.flt[open]>summary::before{transform:rotate(90deg)}
+details.flt[open]>summary{margin-bottom:12px}
+input[type=number]{-moz-appearance:textfield}
+@media(max-width:760px){
+  body{font-size:15px;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  header{padding:10px 14px;gap:8px}header h1{font-size:15px}header small{display:none}
+  .rt{display:none}#mode{font-size:11px}
+  nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:50;padding:0 0 env(safe-area-inset-bottom);border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -2px 10px rgba(20,40,70,.1);gap:0}
+  nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;border-bottom:0;border-top:3px solid transparent;min-width:0}
+  nav button.on{border-top-color:var(--pri);background:#f1f7fd}
+  nav .ic{display:block;font-size:20px;line-height:1}
+  nav .tx{font-size:0}nav .tx::after{content:attr(data-s);font-size:11.5px}
+  main{padding:10px}.card{padding:12px;border-radius:12px}
+  select,input[type=number],input[type=text]{font-size:16px;min-height:44px}
+  .btn{min-height:44px;padding:10px 16px}
+  .chip{padding:9px 12px;font-size:14px}
+  .fg .hd a{padding:4px 2px;font-size:13px}
+  .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px}.kpi .v{font-size:21px}.kpi .t{font-size:11px}
+  .sticky-save{bottom:calc(62px + env(safe-area-inset-bottom));padding:10px 0 6px}
+  .sticky-save .btn{width:100%;box-shadow:0 3px 12px rgba(10,60,110,.3)}
+  .row>.btn{flex:1}
+  #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .sb{width:44px;height:44px;font-size:24px}
+  .in-num{width:72px;height:44px;font-size:18px;font-weight:700}
+  .hint{display:block;font-size:12px;color:var(--mut);margin:0 0 6px}
+  /* tabel -> kartu */
+  table.ct thead{display:none}
+  table.ct,table.ct tbody{display:block}
+  table.ct tr{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:8px 12px;background:#fff}
+  table.ct tr.low{border-left:4px solid var(--bad)}
+  table.ct td{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;padding:6px 0;text-align:right!important}
+  table.ct td::before{content:attr(data-label);color:var(--mut);font-size:12.5px;font-weight:600;text-align:left}
+  table.ct td.ur{order:-1;display:block;font-weight:700;text-align:left!important;font-size:15px;padding-bottom:6px;border-bottom:1px dashed var(--line);margin-bottom:2px}
+  table.ct td.ur::before{display:none}
+  table.ct td.mh{display:none}
+  table.ct td.kt{display:block;text-align:left!important}
+  table.ct td.kt::before{display:block;margin-bottom:4px}
+  .mn{display:inline}
+  .tw:has(table.ct){border:0;overflow:visible}
+  .fmt th,.fmt td{font-size:12px;padding:5px 6px}
+}
 </style>
 </head>
 <body>
@@ -77,12 +129,12 @@ tr.low td.pc{color:var(--bad);font-weight:700}
   <div><h1>Ceklist Sarana, Peralatan &amp; APD<small>Monitoring Kendaraan, Alat Kerja &amp; APD per Unit dan Team</small></h1></div>
   <span class="sp"></span>
   <span id="mode" class="pill"></span>
-  <button class="btn sec" id="btnReload">⟳ Muat Ulang Data</button>
+  <button class="btn sec" id="btnReload" title="Muat ulang data">⟳<span class="rt"> Muat Ulang Data</span></button>
 </header>
 <nav id="nav">
-  <button data-p="input" class="on">📝 Input</button>
-  <button data-p="monitoring">📊 Monitoring</button>
-  <button data-p="kurang">⚠️ Monitoring Kekurangan Alat &amp; Sarana</button>
+  <button data-p="input" class="on"><span class="ic">📝</span><span class="tx" data-s="Input">Input</span></button>
+  <button data-p="monitoring"><span class="ic">📊</span><span class="tx" data-s="Monitoring">Monitoring</span></button>
+  <button data-p="kurang"><span class="ic">⚠️</span><span class="tx" data-s="Kekurangan">Monitoring Kekurangan Alat &amp; Sarana</span></button>
 </nav>
 <main>
 
@@ -102,13 +154,13 @@ tr.low td.pc{color:var(--bad);font-weight:700}
 
 <!-- ========== MONITORING ========== -->
 <section id="p-monitoring" class="hide">
-  <div class="card"><h2>Filter Monitoring</h2><div id="monFilter"></div></div>
+  <details class="card flt" id="monDet"><summary>Filter Monitoring <span class="pill" id="monSum"></span></summary><div id="monFilter"></div></details>
   <div id="monBody"></div>
 </section>
 
 <!-- ========== KEKURANGAN ========== -->
 <section id="p-kurang" class="hide">
-  <div class="card"><h2>Filter Monitoring Kekurangan</h2><div id="kurFilter"></div></div>
+  <details class="card flt" id="kurDet"><summary>Filter Kekurangan <span class="pill" id="kurSum"></span></summary><div id="kurFilter"></div></details>
   <div id="kurBody"></div>
 </section>
 </main>
@@ -220,9 +272,9 @@ function renderInput(){
   const kv = ex?.get("KEND");
   const rows = ITEMS[s.team].map(([no,ur,sat,k]) => {
     const id = s.team+"-"+no, r = ex?.get(id);
-    return `<tr><td class="n">${no}</td><td>${esc(ur)}</td><td class="c">${esc(sat)}</td><td class="num">${k}</td>
-      <td class="c"><input type="number" min="0" step="1" class="in-num" data-id="${id}" value="${r ? r.realisasi : ""}" placeholder="0"></td>
-      <td><input type="text" data-ket="${id}" value="${esc(r?.keterangan||"")}" placeholder="Keterangan"></td></tr>`;
+    return `<tr><td class="n mh">${no}</td><td class="ur"><span class="mn">${no}. </span>${esc(ur)}</td><td class="c" data-label="Satuan">${esc(sat)}</td><td class="num" data-label="Kontrak (semua unit)">${k}</td>
+      <td class="c" data-label="Realisasi"><div class="stp"><button type="button" class="sb" data-d="-1" aria-label="Kurangi">−</button><input type="number" inputmode="numeric" min="0" step="1" class="in-num" data-id="${id}" value="${r ? r.realisasi : ""}" placeholder="0"><button type="button" class="sb" data-d="1" aria-label="Tambah">+</button></div></td>
+      <td class="kt" data-label="Keterangan"><input type="text" data-ket="${id}" value="${esc(r?.keterangan||"")}" placeholder="Keterangan"></td></tr>`;
   }).join("");
   $("#inBody").innerHTML = `
   <div class="card">
@@ -237,18 +289,23 @@ function renderInput(){
     <h2>A. Kendaraan</h2>
     <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
       <div><label class="l">Kontrak (unit ini)</label><input type="text" value="${kk}" disabled></div>
-      <div><label class="l">Realisasi</label><input type="number" min="0" step="1" id="inKend" value="${kv ? kv.realisasi : ""}" placeholder="0"></div>
+      <div><label class="l">Realisasi</label><div class="stp"><button type="button" class="sb" data-d="-1">−</button><input type="number" inputmode="numeric" min="0" step="1" id="inKend" class="in-num" value="${kv ? kv.realisasi : ""}" placeholder="0"><button type="button" class="sb" data-d="1">+</button></div></div>
       <div style="grid-column:span 2"><label class="l">Keterangan</label><input type="text" id="inKendKet" value="${esc(kv?.keterangan||"")}" placeholder="Keterangan"></div>
     </div>
   </div>
   <div class="card">
     <div class="row"><h2 style="margin:0">${team.sec}. ${esc(team.title)}</h2><span class="sp"></span><span class="pill" id="inStat"></span></div>
     <div class="note info" style="margin-top:10px">Kolom <b>Kontrak</b> adalah volume kontrak seluruh unit. Isi <b>Realisasi</b> sesuai jumlah yang dimiliki/terpenuhi di unit <b>${esc(s.unit)}</b>.</div>
-    <div class="tw"><table><thead><tr><th style="width:46px">No</th><th>Uraian</th><th style="width:70px">Sat</th><th style="width:80px">Kontrak</th><th style="width:110px">Realisasi</th><th style="min-width:200px">Keterangan</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="tw"><table class="ct"><thead><tr><th style="width:46px">No</th><th>Uraian</th><th style="width:70px">Sat</th><th style="width:80px">Kontrak</th><th style="width:110px">Realisasi</th><th style="min-width:200px">Keterangan</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>
   <div class="sticky-save"><button class="btn ok" id="btnSave">💾 Simpan ke Google Sheet</button></div>`;
   const upd = () => { const n=[...document.querySelectorAll("#inBody input[data-id]")].filter(i=>i.value!=="").length; $("#inStat").textContent = `Terisi ${n} dari ${ITEMS[s.team].length} item`; };
   $("#inBody").oninput = () => { dirty = true; upd(); };
+  $("#inBody").onclick = e => {
+    const b = e.target.closest(".sb"); if (!b) return;
+    const i = b.parentElement.querySelector("input"); i.value = Math.max(0, (parseInt(i.value) || 0) + Number(b.dataset.d));
+    dirty = true; upd();
+  };
   upd();
   $("#btnSave").onclick = saveInput;
   $("#btnCopy").onclick = copyPrev;
@@ -361,6 +418,7 @@ function summary(res){
 function renderMon(){ if (!$("#monFilter").children.length) buildFilter($("#monFilter"), MON, renderMon); drawMon(); }
 function drawMon(){
   const res = compute(MON), body = $("#monBody");
+  $("#monSum").textContent = `${periodText(MON)} · ${res.units.length} unit · ${res.teams.length} team`;
   if (!res.units.length || !res.teams.length || !MON.months.size){ body.innerHTML = '<div class="card mut">Pilih minimal satu Bulan, Unit dan Team.</div>'; return; }
   const sm = summary(res), avg = sm.reduce((a,x)=>a+x.v,0) / sm.length;
   body.innerHTML = `
@@ -370,7 +428,7 @@ function drawMon(){
     <div class="note info">Jika memilih beberapa bulan, sistem memakai data <b>bulan terakhir</b> yang terisi pada tiap unit/team (bukan dijumlahkan). Kontrak alat = total kontrak seluruh unit; untuk persentase akurat pilih semua Unit.</div>
     <div class="kpis"><div class="kpi" style="border-left-color:var(--acc)"><div class="t">PENCAPAIAN RATA-RATA</div><div class="v">${fp(avg)}</div><div class="bar"><i style="width:${Math.min(100,avg*100)}%"></i></div></div>
       ${sm.map(x=>`<div class="kpi"><div class="t">${x.sec}. ${esc(x.name)}</div><div class="v">${fp(x.v)}</div><div class="bar"><i style="width:${Math.min(100,x.v*100)}%"></i></div></div>`).join("")}</div>
-    <div class="card">${renderFormat(res)}</div>`;
+    <div class="card"><div class="hint">↔ Geser tabel ke samping untuk melihat semua kolom</div>${renderFormat(res)}</div>`;
   $("#btnExp").onclick = () => exportFormat(res);
 }
 function renderFormat(res){
@@ -476,6 +534,7 @@ function kurData(res){
 }
 function drawKur(){
   const body = $("#kurBody"), res = compute(KUR);
+  $("#kurSum").textContent = `${periodText(KUR)} · ${res.units.length} unit · ${res.teams.length} team`;
   if (!res.units.length || !res.teams.length || !KUR.months.size){ body.innerHTML = '<div class="card mut">Pilih minimal satu Bulan, Unit dan Team.</div>'; return; }
   const {items, kend} = kurData(res);
   const lackItems = items.filter(x=>x.lack>0), lackKend = kend.filter(x=>x.lack>0);
@@ -498,10 +557,10 @@ function drawKur(){
     <label class="chip"><input type="checkbox" id="kOnly"${kurOpt.onlyLack?" checked":""}>Hanya yang kurang</label>
     <div style="min-width:200px"><select id="kSort"><option value="asli">Urutan asli</option><option value="lack"${kurOpt.sort==="lack"?" selected":""}>Kekurangan terbanyak</option><option value="cap"${kurOpt.sort==="cap"?" selected":""}>Capaian terendah</option></select></div>
     <div style="flex:1;min-width:200px"><input type="text" id="kQ" placeholder="Cari uraian alat…" value="${esc(kurOpt.q)}"></div></div></div>
-  <div class="card"><h2>Kendaraan</h2>${kendList.length ? `<div class="tw"><table><thead><tr><th>Unit</th><th>Team</th><th>Kontrak</th><th>Realisasi</th><th>Kekurangan</th><th>Keterangan</th></tr></thead><tbody>
-    ${kendList.map(x=>`<tr><td>${esc(x.unit)}</td><td>${esc(x.team.name)}</td><td class="num">${x.kontrak}</td><td class="num">${x.has?x.real:"–"}</td><td class="num" style="color:${x.lack?"var(--bad)":"var(--ok)"};font-weight:700">${x.lack}</td><td>${esc(x.ket)}</td></tr>`).join("")}</tbody></table></div>` : '<span class="pill g">✔ Tidak ada kekurangan kendaraan</span>'}</div>
-  <div class="card"><h2>Peralatan Kerja &amp; APD (${list.length} item)</h2>${list.length ? `<div class="tw"><table><thead><tr><th>Team</th><th>No</th><th>Uraian</th><th>Sat</th><th>Kontrak</th><th>Realisasi</th><th>Kurang</th><th>Capaian</th>${uh}<th>Keterangan</th></tr></thead><tbody>
-    ${list.map(x=>`<tr class="${x.lack?"low":""}"><td>${esc(x.team.short)}</td><td class="n">${x.no}</td><td>${esc(x.uraian)}</td><td class="c">${esc(x.sat)}</td><td class="num">${x.kontrak}</td><td class="num">${x.real}</td><td class="num" style="font-weight:700;color:${x.lack?"var(--bad)":"var(--ok)"}">${x.lack}</td><td class="c pc">${fp(x.cap)}</td>${res.units.map(u=>`<td class="c">${x.per[u]===null?'<span class="mut">–</span>':x.per[u]}</td>`).join("")}<td>${esc(x.ket)}</td></tr>`).join("")}</tbody></table></div>` : '<span class="pill g">✔ Semua alat kerja &amp; APD terpenuhi</span>'}</div>`;
+  <div class="card"><h2>Kendaraan</h2>${kendList.length ? `<div class="tw"><table class="ct"><thead><tr><th>Unit</th><th>Team</th><th>Kontrak</th><th>Realisasi</th><th>Kekurangan</th><th>Keterangan</th></tr></thead><tbody>
+    ${kendList.map(x=>`<tr><td class="ur">${esc(x.unit)} <span class="mut" style="font-weight:500">— ${esc(x.team.name)}</span></td><td class="num" data-label="Kontrak">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.has?x.real:"–"}</td><td class="num" data-label="Kekurangan" style="color:${x.lack?"var(--bad)":"var(--ok)"};font-weight:700">${x.lack}</td><td class="kt" data-label="Keterangan">${esc(x.ket)}</td></tr>`).join("")}</tbody></table></div>` : '<span class="pill g">✔ Tidak ada kekurangan kendaraan</span>'}</div>
+  <div class="card"><h2>Peralatan Kerja &amp; APD (${list.length} item)</h2>${list.length ? `<div class="tw"><table class="ct"><thead><tr><th>Team</th><th>No</th><th>Uraian</th><th>Sat</th><th>Kontrak</th><th>Realisasi</th><th>Kurang</th><th>Capaian</th>${uh}<th>Keterangan</th></tr></thead><tbody>
+    ${list.map(x=>`<tr class="${x.lack?"low":""}"><td data-label="Team">${esc(x.team.short)}</td><td class="n mh">${x.no}</td><td class="ur"><span class="mn">${x.no}. </span>${esc(x.uraian)}</td><td class="c" data-label="Satuan">${esc(x.sat)}</td><td class="num" data-label="Kontrak">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.real}</td><td class="num" data-label="Kurang" style="font-weight:700;color:${x.lack?"var(--bad)":"var(--ok)"}">${x.lack}</td><td class="c pc" data-label="Capaian">${fp(x.cap)}</td>${res.units.map(u=>`<td class="c" data-label="${esc(u)}">${x.per[u]===null?'<span class="mut">–</span>':x.per[u]}</td>`).join("")}<td class="kt" data-label="Keterangan">${esc(x.ket)}</td></tr>`).join("")}</tbody></table></div>` : '<span class="pill g">✔ Semua alat kerja &amp; APD terpenuhi</span>'}</div>`;
   $("#kOnly").onchange = e => { kurOpt.onlyLack = e.target.checked; drawKur(); };
   $("#kSort").onchange = e => { kurOpt.sort = e.target.value; drawKur(); };
   $("#kQ").oninput = e => { kurOpt.q = e.target.value; const p = e.target.selectionStart; drawKur(); const q=$("#kQ"); q.focus(); q.setSelectionRange(p,p); };
@@ -533,6 +592,7 @@ async function exportKur(res, list, kendList){
 (async function(){
   $("#mode").textContent = API_URL ? "● Terhubung Google Sheet" : "● Mode lokal (uji coba)";
   $("#mode").className = "pill " + (API_URL ? "g" : "y");
+  if (innerWidth > 760){ $("#monDet").open = true; $("#kurDet").open = true; }
   initInputFilters();
   await loadDB();
   renderInput();
