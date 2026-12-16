@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ceklist Sarana, Peralatan &amp; APD</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+:root{--pri:#0b5fa5;--pri-d:#08416f;--acc:#00a39b;--bg:#f2f5f9;--card:#fff;--line:#d8e0ea;--txt:#1b2a3a;--mut:#6b7b8d;--ok:#1a9d57;--warn:#e69a00;--bad:#d64545}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+header{background:linear-gradient(120deg,var(--pri-d),var(--pri));color:#fff;padding:14px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.2px}
+header small{opacity:.8;display:block;font-weight:400;font-size:12px;margin-top:2px}
+header .sp{flex:1}
+nav{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:4px;padding:0 14px;overflow-x:auto;position:sticky;top:0;z-index:20}
+nav button{border:0;background:none;padding:13px 16px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--pri);border-bottom-color:var(--pri)}
+main{max-width:1250px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,40,70,.05)}
+.card h2{margin:0 0 12px;font-size:15px}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:760px){.filters{grid-template-columns:1fr 1fr}}
+label.l{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:4px}
+select,input[type=number],input[type=text]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px;background:#fff;color:var(--txt);font-family:inherit}
+select:focus,input:focus{outline:2px solid #9cc7ee;border-color:var(--pri)}
+.btn{border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;font-size:14px;background:var(--pri);color:#fff}
+.btn:hover{background:var(--pri-d)}
+.btn.sec{background:#e7eef6;color:var(--pri-d)}.btn.sec:hover{background:#d6e3f1}
+.btn.ok{background:var(--ok)}.btn.ok:hover{background:#13803f}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.mut{color:var(--mut)}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:#e7eef6;color:var(--pri-d)}
+.pill.g{background:#dcf4e6;color:#126b3a}.pill.y{background:#fff1d1;color:#8a5a00}.pill.r{background:#fbe0e0;color:#a32727}
+/* filter group */
+.fg{margin-bottom:12px}
+.fg .hd{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.fg .hd b{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.fg .hd a{font-size:12px;color:var(--pri);cursor:pointer;text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;background:#fff;user-select:none;font-size:13px}
+.chip:has(input:checked){background:#e3effa;border-color:var(--pri);color:var(--pri-d);font-weight:600}
+.chip input{accent-color:var(--pri);margin:0}
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:middle}
+th{background:var(--pri);color:#fff;font-size:12.5px;text-align:center}
+td.n,td.c{text-align:center}td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.tot td{background:#eaf1f8;font-weight:700}
+tr.low td.pc{color:var(--bad);font-weight:700}
+.sect{margin:18px 0 8px;font-weight:700;color:var(--pri-d);font-size:14px}
+.in-num{width:84px;text-align:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;border-left:5px solid var(--pri)}
+.kpi .t{font-size:12px;color:var(--mut);font-weight:600}
+.kpi .v{font-size:26px;font-weight:800;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--mut)}
+.bar{height:7px;background:#e6edf4;border-radius:5px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+.note{background:#fff8e6;border:1px solid #f1d58a;color:#6d5000;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.note.info{background:#eaf4fd;border-color:#b6d6f2;color:#1b4b78}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#1b2a3a;color:#fff;padding:11px 20px;border-radius:10px;opacity:0;transition:.3s;z-index:99;max-width:90vw}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}#toast.err{background:var(--bad)}
+#ld{position:fixed;inset:0;background:rgba(255,255,255,.7);display:none;align-items:center;justify-content:center;z-index:98;font-weight:700;color:var(--pri-d)}
+#ld.show{display:flex}
+.sticky-save{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:14px 0 4px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.hide{display:none!important}
+.fmt td,.fmt th{font-size:13px}
+.fmt .ttl{text-align:center;font-weight:800;font-size:15px;border:0;background:none;color:var(--txt)}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Ceklist Sarana, Peralatan &amp; APD<small>Monitoring Kendaraan, Alat Kerja &amp; APD per Unit dan Team</small></h1></div>
+  <span class="sp"></span>
+  <span id="mode" class="pill"></span>
+  <button class="btn sec" id="btnReload">⟳ Muat Ulang Data</button>
+</header>
+<nav id="nav">
+  <button data-p="input" class="on">📝 Input</button>
+  <button data-p="monitoring">📊 Monitoring</button>
+  <button data-p="kurang">⚠️ Monitoring Kekurangan Alat &amp; Sarana</button>
+</nav>
+<main>
+
+<!-- ========== INPUT ========== -->
+<section id="p-input">
+  <div class="card">
+    <h2>Filter Input</h2>
+    <div class="filters">
+      <div><label class="l">Tahun</label><select id="inTahun"></select></div>
+      <div><label class="l">Bulan</label><select id="inBulan"></select></div>
+      <div><label class="l">Unit</label><select id="inUnit"></select></div>
+      <div><label class="l">Team</label><select id="inTeam"></select></div>
+    </div>
+  </div>
+  <div id="inBody"></div>
+</section>
+
+<!-- ========== MONITORING ========== -->
+<section id="p-monitoring" class="hide">
+  <div class="card"><h2>Filter Monitoring</h2><div id="monFilter"></div></div>
+  <div id="monBody"></div>
+</section>
+
+<!-- ========== KEKURANGAN ========== -->
+<section id="p-kurang" class="hide">
+  <div class="card"><h2>Filter Monitoring Kekurangan</h2><div id="kurFilter"></div></div>
+  <div id="kurBody"></div>
+</section>
+</main>
+<div id="toast"></div>
+<div id="ld">Memuat data…</div>
+
+<script>
+/* ===================== KONFIGURASI ===================== */
+// Tempel URL Web App Google Apps Script (berakhiran /exec) di sini.
+// Kosong = mode lokal (data tersimpan di browser saja, untuk uji coba).
+const API_URL = "";
+
+/* ===================== DATA MASTER ===================== */
+const UNITS = ["Manado","Kotamobagu","Gorontalo","Palu","Toli-Toli","Luwuk"];
+const TEAMS = [
+  {code:"RTU", name:"Har. RTU Peripheral (Scada)",      short:"HAR RTU PERIPHERAL",  sec:"B", title:"Peralatan Kerja dan APD TIM Har RTU Peripheral"},
+  {code:"TEL", name:"Har. Telekomunikasi",              short:"HAR TELEKOMUNIKASI",  sec:"D", title:"Peralatan Kerja dan APD Tim Telekomunikasi"},
+  {code:"PRO", name:"Har. Elektro Mekanik & Proteksi",  short:"HAR DAN PROTEKSI",    sec:"C", title:"Peralatan Kerja dan APD Tim Har. Elektro Mekanik & Proteksi"}
+];
+const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const ITEMS = {"RTU": [[1, "Tangga lipat (setara kisbrow) TELESKOPIK 9M", "buah", 6], [2, "HP 8/128Gb, dual sim setara XiaomiRedmi Note 11 pro", "buah", 6], [3, "Alat Pangkas / Parang", "buah", 6], [4, "Rambu K3 + Safety Cone", "set", 6], [5, "Sarung Tangan 20 kV", "buah", 6], [6, "Switch Hub", "buah", 6], [7, "Lisensi Radio + Kabel Data", "set", 6], [8, "Vacum Cleaner Kecil (portable)", "buah", 6], [9, "Tang Ampere", "buah", 6], [10, "Moxa Serial (USB to Serial)", "buah", 6], [11, "Kunci Inggris 8\"", "buah", 6], [12, "Tang Kombinasi", "buah", 6], [13, "Tang Potong", "buah", 6], [14, "Handy Talkie", "buah", 6], [15, "Tang Lancip", "buah", 6], [16, "Tang Krimping Scun", "buah", 6], [17, "Tang Krimping RJ45 + LAN Tester", "buah", 6], [18, "Tang Krimping Ferules", "buah", 6], [19, "Pengupas Kabel", "buah", 6], [20, "Obeng (plus dan minus)", "set", 6], [21, "Hex Key Long set (Kunci L)", "buah", 6], [22, "Torx Key Long Set (Kunci Bintang)", "buah", 6], [23, "Solder", "buah", 6], [24, "Timah", "buah", 6], [25, "Tespen", "buah", 6], [26, "Kunci Ring Set", "set", 6], [27, "Kunci pas set", "set", 6], [28, "Kuas", "buah", 6], [29, "Laptop", "buah", 6], [30, "Insulating Stick 20 Kv", "buah", 6], [31, "Baterai Tester Digital", "buah", 6], [32, "Kursi Lipat", "buah", 6], [33, "Meja Lipat (untuk laptop)", "buah", 6], [34, "Inverter Mobil 12V-220V", "buah", 6], [35, "Kabel Roll", "buah", 6], [36, "Safety Belt (Full Body harnes)", "buah", 6], [37, "Helm Safety warna kuning setara Delta Plus", "buah", 15], [38, "Sarung Tangan 20 kV", "psg", 6], [39, "Sarung tangan setara Jogger", "psg", 15], [40, "Jas Hujan", "buah", 15], [41, "Kotak P3K lengkap", "set", 6], [42, "Sepatu Safety setara Jogger", "psg", 15], [43, "Kacamata safety (UV)", "buah", 15], [44, "Senter Kepala", "buah", 6], [45, "Payung Besar", "buah", 6], [46, "Sepatu Safety 20 KV Kelas 2", "buah", 6], [47, "Sarung Tangan Safety 1 KV", "buah", 15]], "TEL": [[1, "Tangga lipat (setara kisbrow) TELESKOPIK 9M", "buah", 2], [2, "HP 8/128Gb, dual sim setara XiaomiRedmi Note 11 pro", "buah", 2], [3, "Alat Pangkas / Parang", "buah", 2], [4, "Rambu K3 + Safety Cone", "set", 2], [5, "Switch Hub", "buah", 2], [6, "Lisensi Radio + Kabel Data", "set", 2], [7, "Vacum Cleaner Kecil (portable)", "buah", 2], [8, "Tang Ampere", "buah", 2], [9, "Kunci Inggris 8\"", "buah", 2], [10, "Tang Kombinasi", "buah", 2], [11, "VSWR Meter", "buah", 2], [12, "Tang Potong", "buah", 2], [13, "Handy Talkie", "buah", 2], [14, "Tang Lancip", "buah", 2], [15, "Tang Krimping Scun", "buah", 2], [16, "Tang Krimping RJ45 + LAN Tester", "buah", 2], [17, "Tang Krimping Ferules", "buah", 2], [18, "Pengupas Kabel", "buah", 2], [19, "Obeng (plus dan minus)", "set", 2], [20, "Hex Key Long set (Kunci L)", "buah", 2], [21, "Torx Key Long Set (Kunci Bintang)", "buah", 2], [22, "Solder", "buah", 2], [23, "Timah", "buah", 2], [24, "Tespen", "buah", 2], [25, "Kunci pas set", "set", 2], [26, "Kuas", "buah", 2], [27, "Laptop", "buah", 2], [28, "Baterai Tester Digital", "buah", 2], [29, "Kursi Lipat", "buah", 2], [30, "Meja Lipat (untuk laptop)", "buah", 2], [31, "Inverter Mobil 12V-220V", "buah", 2], [32, "Kabel Roll", "buah", 2], [33, "Safety Belt (Full Body harnes)", "buah", 2], [34, "Helm Safety warna kuning setara Delta Plus", "buah", 4], [35, "Sarung tangan setara Jogger", "psg", 4], [36, "Jas Hujan", "buah", 4], [37, "Kotak P3K lengkap", "set", 2], [38, "Sepatu Safety setara Jogger", "psg", 4], [39, "Kacamata safety (UV)", "buah", 4], [40, "Senter Kepala", "buah", 2], [41, "Vector Network Analyzer", "buah", 2], [42, "Kabel Data Motorolla 1 set (3 jenis)", "set", 2], [43, "Sarung Tangan Safety 1 Kv", "buah", 4], [44, "Payung Besar", "buah", 2]], "PRO": [[1, "Tangga lipat (setara kisbrow) TELESKOPIK 9M", "buah", 7], [2, "HP 8/128Gb, dual sim setara XiaomiRedmi Note 11 pro", "buah", 7], [3, "Alat Pangkas / Parang", "buah", 7], [4, "Rambu K3 + Safety Cone", "set", 7], [5, "Sarung Tangan 20 kV", "buah", 7], [6, "Vacum Cleaner Kecil (portable)", "buah", 7], [7, "Multimeter Digital (Fluke)", "buah", 7], [8, "Moxa Serial (USB to Serial)", "buah", 7], [9, "Kunci Inggris 8\"", "buah", 7], [10, "Tang Kombinasi", "buah", 7], [11, "UGREEN LAN ADAPTER (USB to LAN)", "buah", 7], [12, "Tang Potong", "buah", 7], [13, "HT Icom", "buah", 7], [14, "Tang Lancip", "buah", 7], [15, "Tang Krimping Scun", "buah", 7], [16, "Pengupas Kabel", "buah", 7], [17, "ObengTekiro (plus dan minus) 1 set", "set", 7], [18, "Hex Key Long set (Kunci L)", "buah", 7], [19, "Torx Key Long Set (Kunci Bintang)", "buah", 7], [20, "Tespen", "buah", 7], [21, "Kunci Ring Set", "set", 7], [22, "Kunci pas set", "set", 7], [23, "Kuas", "buah", 7], [24, "Laptop", "buah", 7], [25, "Voltage Detector 35 kV Equival", "buah", 7], [26, "Baterai Tester Digital", "buah", 7], [27, "Kursi Lipat", "buah", 7], [28, "Meja Lipat (untuk laptop)", "buah", 7], [29, "Kabel Roll", "buah", 7], [30, "Safety Belt (Full Body harnes)", "buah", 7], [31, "Helm Safety warna kuning setara Delta Plus", "buah", 14], [32, "Sarung tangan setara Jogger", "psg", 14], [33, "Jas Hujan", "buah", 14], [34, "Kotak P3K lengkap", "set", 7], [35, "Sepatu Safety setara Jogger", "psg", 14], [36, "Kacamata safety (UV)", "buah", 14], [37, "Senter Kepala", "buah", 7], [38, "Life Vest", "buah", 14], [39, "Phase Sequence", "buah", 7], [40, "Tenda Lipat Otomatis 2x2", "buah", 7], [41, "Sarung Tangan Safety 1 KV", "buah", 14], [42, "Sarung Tangan Safety 20 KV", "buah", 7], [43, "Sepatu Safety 20 KV", "buah", 7]]};   // [no, uraian, satuan, kontrak]
+const KEND  = {"Manado": {"RTU": 1, "TEL": 1, "PRO": 2}, "Kotamobagu": {"RTU": 1, "TEL": 0, "PRO": 1}, "Gorontalo": {"RTU": 1, "TEL": 0, "PRO": 1}, "Toli-Toli": {"RTU": 1, "TEL": 0, "PRO": 1}, "Palu": {"RTU": 1, "TEL": 1, "PRO": 1}, "Luwuk": {"RTU": 1, "TEL": 0, "PRO": 1}};    // kontrak kendaraan per unit per team
+const YEARS = [2025,2026,2027,2028,2029,2030];
+
+/* ===================== UTIL ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const teamBy = c => TEAMS.find(t => t.code === c);
+const pct = (a,b) => b > 0 ? a / b : 0;
+const fp = v => (v * 100).toFixed(1).replace(".", ",") + "%";
+function toast(msg, err){ const t=$("#toast"); t.textContent=msg; t.className="show"+(err?" err":""); clearTimeout(toast.h); toast.h=setTimeout(()=>t.className="",3200); }
+function loading(on){ $("#ld").classList.toggle("show", on); }
+
+/* ===================== DATABASE LAYER ===================== */
+let DB = [];            // baris dari Google Sheet
+let IDX = new Map();    // "tahun|bulan|unit|team" -> Map(itemId -> row)
+function buildIndex(){
+  IDX = new Map();
+  for (const r of DB){
+    const k = `${r.tahun}|${r.bulan}|${r.unit}|${r.team}`;
+    if (!IDX.has(k)) IDX.set(k, new Map());
+    IDX.get(k).set(r.itemId, r);
+  }
+}
+async function loadDB(){
+  loading(true);
+  try{
+    if (!API_URL){ DB = JSON.parse(localStorage.getItem("alker_local") || "[]"); }
+    else{
+      const r = await fetch(API_URL + "?action=read");
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || "Gagal membaca data");
+      DB = j.rows;
+    }
+    buildIndex();
+  }catch(e){ toast("Gagal memuat data: " + e.message, true); }
+  loading(false);
+}
+async function saveDB(payload){
+  if (!API_URL){
+    DB = DB.filter(r => !(r.tahun===payload.tahun && r.bulan===payload.bulan && r.unit===payload.unit && r.team===payload.team));
+    for (const x of payload.rows) DB.push({tahun:payload.tahun,bulan:payload.bulan,unit:payload.unit,team:payload.team,itemId:x.itemId,kategori:x.kategori,realisasi:x.realisasi,keterangan:x.keterangan});
+    localStorage.setItem("alker_local", JSON.stringify(DB));
+  }else{
+    const r = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify({action:"save", ...payload})});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "Gagal menyimpan");
+    DB = DB.filter(r => !(r.tahun===payload.tahun && r.bulan===payload.bulan && r.unit===payload.unit && r.team===payload.team));
+    for (const x of payload.rows) DB.push({tahun:payload.tahun,bulan:payload.bulan,unit:payload.unit,team:payload.team,itemId:x.itemId,kategori:x.kategori,realisasi:x.realisasi,keterangan:x.keterangan});
+  }
+  buildIndex();
+}
+
+/* ===================== NAVIGASI ===================== */
+let page = "input";
+$("#nav").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (dirty && !confirm("Ada perubahan yang belum disimpan. Pindah menu?")) return;
+  dirty = false; page = b.dataset.p;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["input","monitoring","kurang"].forEach(p => $("#p-"+p).classList.toggle("hide", p !== page));
+  renderPage();
+});
+function renderPage(){ if (page==="input") renderInput(); else if (page==="monitoring") renderMon(); else renderKur(); }
+$("#btnReload").onclick = async () => { if (dirty && !confirm("Perubahan belum disimpan akan hilang. Lanjutkan?")) return; dirty=false; await loadDB(); renderPage(); toast("Data dimuat ulang"); };
+
+/* ===================== HALAMAN INPUT ===================== */
+let dirty = false;
+const now = new Date();
+function fillSel(el, arr, sel){ el.innerHTML = arr.map(([v,t]) => `<option value="${esc(v)}"${String(v)===String(sel)?" selected":""}>${esc(t)}</option>`).join(""); }
+function initInputFilters(){
+  fillSel($("#inTahun"), YEARS.map(y=>[y,y]), YEARS.includes(now.getFullYear()) ? now.getFullYear() : YEARS[0]);
+  fillSel($("#inBulan"), MONTHS.map((m,i)=>[i+1,m]), now.getMonth()+1);
+  fillSel($("#inUnit"), UNITS.map(u=>[u,u]));
+  fillSel($("#inTeam"), TEAMS.map(t=>[t.code,t.name]));
+  ["inTahun","inBulan","inUnit","inTeam"].forEach(id => {
+    const el = $("#"+id); el.dataset.prev = el.value;
+    el.addEventListener("change", () => {
+      if (dirty && !confirm("Ada perubahan yang belum disimpan. Ganti filter?")){ el.value = el.dataset.prev; return; }
+      el.dataset.prev = el.value; dirty = false; renderInput();
+    });
+  });
+}
+function inSel(){ return {tahun:+$("#inTahun").value, bulan:+$("#inBulan").value, unit:$("#inUnit").value, team:$("#inTeam").value}; }
+
+function renderInput(){
+  const s = inSel(), team = teamBy(s.team), key = `${s.tahun}|${s.bulan}|${s.unit}|${s.team}`;
+  const ex = IDX.get(key), kk = KEND[s.unit][s.team];
+  const kv = ex?.get("KEND");
+  const rows = ITEMS[s.team].map(([no,ur,sat,k]) => {
+    const id = s.team+"-"+no, r = ex?.get(id);
+    return `<tr><td class="n">${no}</td><td>${esc(ur)}</td><td class="c">${esc(sat)}</td><td class="num">${k}</td>
+      <td class="c"><input type="number" min="0" step="1" class="in-num" data-id="${id}" value="${r ? r.realisasi : ""}" placeholder="0"></td>
+      <td><input type="text" data-ket="${id}" value="${esc(r?.keterangan||"")}" placeholder="Keterangan"></td></tr>`;
+  }).join("");
+  $("#inBody").innerHTML = `
+  <div class="card">
+    <div class="row">
+      <div><b>${esc(s.unit)}</b> — ${esc(team.name)}<div class="mut">${MONTHS[s.bulan-1]} ${s.tahun}</div></div>
+      <span class="sp"></span>
+      ${ex ? '<span class="pill g">✔ Data sudah tersimpan (mode ubah)</span>' : '<span class="pill y">Data baru</span>'}
+      <button class="btn sec" id="btnCopy" title="Salin isian dari periode terakhir sebelumnya">⧉ Salin dari periode sebelumnya</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>A. Kendaraan</h2>
+    <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+      <div><label class="l">Kontrak (unit ini)</label><input type="text" value="${kk}" disabled></div>
+      <div><label class="l">Realisasi</label><input type="number" min="0" step="1" id="inKend" value="${kv ? kv.realisasi : ""}" placeholder="0"></div>
+      <div style="grid-column:span 2"><label class="l">Keterangan</label><input type="text" id="inKendKet" value="${esc(kv?.keterangan||"")}" placeholder="Keterangan"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row"><h2 style="margin:0">${team.sec}. ${esc(team.title)}</h2><span class="sp"></span><span class="pill" id="inStat"></span></div>
+    <div class="note info" style="margin-top:10px">Kolom <b>Kontrak</b> adalah volume kontrak seluruh unit. Isi <b>Realisasi</b> sesuai jumlah yang dimiliki/terpenuhi di unit <b>${esc(s.unit)}</b>.</div>
+    <div class="tw"><table><thead><tr><th style="width:46px">No</th><th>Uraian</th><th style="width:70px">Sat</th><th style="width:80px">Kontrak</th><th style="width:110px">Realisasi</th><th style="min-width:200px">Keterangan</th></tr></thead><tbody>${rows}</tbody></table></div>
+  </div>
+  <div class="sticky-save"><button class="btn ok" id="btnSave">💾 Simpan ke Google Sheet</button></div>`;
+  const upd = () => { const n=[...document.querySelectorAll("#inBody input[data-id]")].filter(i=>i.value!=="").length; $("#inStat").textContent = `Terisi ${n} dari ${ITEMS[s.team].length} item`; };
+  $("#inBody").oninput = () => { dirty = true; upd(); };
+  upd();
+  $("#btnSave").onclick = saveInput;
+  $("#btnCopy").onclick = copyPrev;
+}
+function copyPrev(){
+  const s = inSel(); let best = null;
+  for (const k of IDX.keys()){
+    const [t,b,u,tm] = k.split("|");
+    if (u!==s.unit || tm!==s.team) continue;
+    const v = (+t)*100 + (+b);
+    if (v < s.tahun*100 + s.bulan && (!best || v > best.v)) best = {v,k};
+  }
+  if (!best) return toast("Belum ada data periode sebelumnya untuk unit/team ini", true);
+  const m = IDX.get(best.k);
+  document.querySelectorAll("#inBody input[data-id]").forEach(i => { const r=m.get(i.dataset.id); i.value = r ? r.realisasi : ""; });
+  document.querySelectorAll("#inBody input[data-ket]").forEach(i => { const r=m.get(i.dataset.ket); i.value = r ? r.keterangan : ""; });
+  const kv = m.get("KEND"); $("#inKend").value = kv ? kv.realisasi : ""; $("#inKendKet").value = kv?.keterangan || "";
+  dirty = true; $("#inStat").textContent = "Disalin — periksa lalu simpan";
+  toast(`Disalin dari ${MONTHS[+best.k.split("|")[1]-1]} ${best.k.split("|")[0]}. Jangan lupa simpan.`);
+}
+async function saveInput(){
+  const s = inSel(), team = teamBy(s.team), rows = [];
+  const num = v => { const n = v === "" ? 0 : Number(v); return n; };
+  const bad = [...document.querySelectorAll("#inBody input[type=number]")].find(i => i.value !== "" && (!(Number(i.value) >= 0) || !Number.isInteger(Number(i.value))));
+  if (bad){ bad.focus(); return toast("Realisasi harus bilangan bulat ≥ 0", true); }
+  rows.push({kategori:"Kendaraan", itemId:"KEND", no:"", uraian:"Kendaraan", sat:"unit", kontrak:KEND[s.unit][s.team], realisasi:num($("#inKend").value), keterangan:$("#inKendKet").value.trim()});
+  for (const [no,ur,sat,k] of ITEMS[s.team]){
+    const id = s.team+"-"+no;
+    rows.push({kategori:team.short, itemId:id, no, uraian:ur, sat, kontrak:k,
+      realisasi:num(document.querySelector(`[data-id="${id}"]`).value), keterangan:document.querySelector(`[data-ket="${id}"]`).value.trim()});
+  }
+  const btn = $("#btnSave"); btn.disabled = true; btn.textContent = "Menyimpan…";
+  try{
+    await saveDB({tahun:s.tahun, bulan:s.bulan, namaBulan:MONTHS[s.bulan-1], unit:s.unit, team:s.team, teamName:team.name, rows});
+    dirty = false; toast("✔ Data berhasil disimpan"); renderInput();
+  }catch(e){ toast("Gagal menyimpan: " + e.message, true); btn.disabled=false; btn.textContent="💾 Simpan ke Google Sheet"; }
+}
+
+/* ===================== KOMPONEN FILTER (MONITORING) ===================== */
+function newFilterState(){ return {tahun: YEARS.includes(now.getFullYear()) ? now.getFullYear() : YEARS[0], months:new Set(MONTHS.map((_,i)=>i+1)), units:new Set(UNITS), teams:new Set(TEAMS.map(t=>t.code))}; }
+const MON = newFilterState(), KUR = newFilterState();
+function buildFilter(el, st, cb){
+  const grp = (lbl, key, opts) => `<div class="fg"><div class="hd"><b>${lbl}</b><a data-all="${key}">Pilih semua</a><a data-none="${key}">Hapus</a></div>
+    <div class="chips">${opts.map(([v,t]) => `<label class="chip"><input type="checkbox" data-k="${key}" value="${esc(v)}"${st[key].has(key==="months"?+v:v)?" checked":""}>${esc(t)}</label>`).join("")}</div></div>`;
+  el.innerHTML = `<div class="fg" style="max-width:220px"><div class="hd"><b>Tahun</b></div><select data-k="tahun">${YEARS.map(y=>`<option${y===st.tahun?" selected":""}>${y}</option>`).join("")}</select></div>`
+    + grp("Bulan","months",MONTHS.map((m,i)=>[i+1,m])) + grp("Unit","units",UNITS.map(u=>[u,u])) + grp("Team","teams",TEAMS.map(t=>[t.code,t.name]));
+  const val = (k,v) => k==="months" ? +v : v;
+  el.onchange = e => {
+    const t = e.target;
+    if (t.dataset.k === "tahun") st.tahun = +t.value;
+    else if (t.type === "checkbox"){ const s = st[t.dataset.k], v = val(t.dataset.k, t.value); t.checked ? s.add(v) : s.delete(v); }
+    cb();
+  };
+  el.onclick = e => {
+    const a = e.target.closest("a"); if (!a) return;
+    const k = a.dataset.all || a.dataset.none;
+    el.querySelectorAll(`input[data-k="${k}"]`).forEach(i => { i.checked = !!a.dataset.all; const v = val(k,i.value); a.dataset.all ? st[k].add(v) : st[k].delete(v); });
+    cb();
+  };
+}
+function periodText(st){
+  const m = [...st.months].sort((a,b)=>a-b);
+  if (m.length === 12) return `Semua bulan ${st.tahun}`;
+  if (!m.length) return `— ${st.tahun}`;
+  return m.map(x => MONTHS[x-1]).join(", ") + " " + st.tahun;
+}
+
+/* ===================== PERHITUNGAN ===================== */
+// Untuk setiap unit+team dipakai data bulan TERAKHIR yang memiliki data di antara bulan terpilih
+function pick(tahun, months, unit, team){
+  let best = null;
+  for (const m of [...months].sort((a,b)=>a-b)){ const k = `${tahun}|${m}|${unit}|${team}`; if (IDX.has(k)) best = {bulan:m, map:IDX.get(k)}; }
+  return best;
+}
+function compute(st){
+  const units = UNITS.filter(u => st.units.has(u)), teams = TEAMS.filter(t => st.teams.has(t.code));
+  const res = {units, teams, st, kend:{}, items:{}, filled:0, total:units.length*teams.length};
+  for (const u of units){ res.kend[u] = {};
+    for (const t of teams){
+      const p = pick(st.tahun, st.months, u, t.code), r = p?.map.get("KEND");
+      if (p) res.filled++;
+      res.kend[u][t.code] = {kontrak:KEND[u][t.code], real:r ? r.realisasi : 0, ket:r?.keterangan || "", has:!!p, bulan:p?.bulan};
+    }
+  }
+  for (const t of teams){
+    res.items[t.code] = ITEMS[t.code].map(([no,ur,sat,k]) => {
+      const id = t.code+"-"+no; let real = 0; const per = {}, kets = [];
+      for (const u of units){
+        const p = pick(st.tahun, st.months, u, t.code), r = p?.map.get(id);
+        per[u] = p ? (r ? r.realisasi : 0) : null;
+        if (r){ real += r.realisasi; if (r.keterangan) kets.push(u + ": " + r.keterangan); }
+      }
+      return {id, no, uraian:ur, sat, kontrak:k, real, per, ket:kets.join("; ")};
+    });
+  }
+  return res;
+}
+function kendSum(res, tc){ let k=0, r=0; for (const u of res.units){ const c = res.kend[u][tc]; if (c){ k += c.kontrak; r += c.real; } } return {k, r}; }
+function itemSum(res, tc){ let k=0, r=0; for (const x of res.items[tc]){ k += x.kontrak; r += x.real; } return {k, r}; }
+function summary(res){
+  const out = []; let kk=0, kr=0;
+  for (const t of res.teams){ const s = kendSum(res,t.code); kk += s.k; kr += s.r; }
+  if (res.teams.length) out.push({sec:"A", name:"Kendaraan", v:pct(kr,kk)});
+  for (const code of ["RTU","PRO","TEL"]){ const t = res.teams.find(x=>x.code===code); if (t){ const s=itemSum(res,code); out.push({sec:t.sec, name:t.title, v:pct(s.r,s.k)}); } }
+  out.sort((a,b)=>a.sec.localeCompare(b.sec));
+  return out;
+}
+
+/* ===================== HALAMAN MONITORING ===================== */
+function renderMon(){ if (!$("#monFilter").children.length) buildFilter($("#monFilter"), MON, renderMon); drawMon(); }
+function drawMon(){
+  const res = compute(MON), body = $("#monBody");
+  if (!res.units.length || !res.teams.length || !MON.months.size){ body.innerHTML = '<div class="card mut">Pilih minimal satu Bulan, Unit dan Team.</div>'; return; }
+  const sm = summary(res), avg = sm.reduce((a,x)=>a+x.v,0) / sm.length;
+  body.innerHTML = `
+    <div class="row" style="margin-bottom:12px"><span class="pill">Periode: ${esc(periodText(MON))}</span><span class="pill">${res.units.length} unit · ${res.teams.length} team</span>
+      <span class="pill ${res.filled===res.total?"g":"y"}">Data terisi ${res.filled} dari ${res.total} kombinasi unit-team</span><span class="sp"></span>
+      <button class="btn ok" id="btnExp">⬇ Export Excel</button></div>
+    <div class="note info">Jika memilih beberapa bulan, sistem memakai data <b>bulan terakhir</b> yang terisi pada tiap unit/team (bukan dijumlahkan). Kontrak alat = total kontrak seluruh unit; untuk persentase akurat pilih semua Unit.</div>
+    <div class="kpis"><div class="kpi" style="border-left-color:var(--acc)"><div class="t">PENCAPAIAN RATA-RATA</div><div class="v">${fp(avg)}</div><div class="bar"><i style="width:${Math.min(100,avg*100)}%"></i></div></div>
+      ${sm.map(x=>`<div class="kpi"><div class="t">${x.sec}. ${esc(x.name)}</div><div class="v">${fp(x.v)}</div><div class="bar"><i style="width:${Math.min(100,x.v*100)}%"></i></div></div>`).join("")}</div>
+    <div class="card">${renderFormat(res)}</div>`;
+  $("#btnExp").onclick = () => exportFormat(res);
+}
+function renderFormat(res){
+  let h = `<div class="fmt"><div class="ttl" style="padding:4px 0">LAMPIRAN SARANA, PERALATAN DAN APD</div>
+    <div class="mut" style="text-align:center;margin-bottom:6px">${esc(periodText(res.st))} | Unit: ${res.units.length===UNITS.length?"Semua":esc(res.units.join(", "))} | Team: ${res.teams.length===3?"Semua":esc(res.teams.map(t=>t.name).join(", "))}</div>`;
+  h += `<div class="sect">A. Kendaraan</div>`;
+  const kt = (lbl, f, isReal) => {
+    let s = `<div class="tw" style="margin-bottom:10px"><table><thead><tr><th rowspan="2" style="width:46px">NO</th><th rowspan="2">Lokasi</th><th colspan="3">${lbl}</th></tr><tr>${TEAMS.map(t=>`<th>${t.short}</th>`).join("")}</tr></thead><tbody>`;
+    res.units.forEach((u,i) => { s += `<tr><td class="n">${i+1}</td><td>${esc(u)}</td>${TEAMS.map(t => res.teams.includes(t) ? `<td class="c">${f(res.kend[u][t.code])}</td>` : '<td class="c mut">-</td>').join("")}</tr>`; });
+    s += `<tr class="tot"><td colspan="2" class="c">JUMLAH</td>${TEAMS.map(t => res.teams.includes(t) ? `<td class="c">${isReal ? kendSum(res,t.code).r : kendSum(res,t.code).k}</td>` : '<td class="c">-</td>').join("")}</tr>`;
+    if (isReal) s += `<tr class="tot"><td colspan="2" class="c">PERSENTASE</td>${TEAMS.map(t => { if (!res.teams.includes(t)) return '<td class="c">-</td>'; const x = kendSum(res,t.code); return `<td class="c">${fp(pct(x.r,x.k))}</td>`; }).join("")}</tr>`;
+    return s + "</tbody></table></div>";
+  };
+  h += kt("Kontrak", c => c.kontrak, false) + kt("Realisasi", c => c.has ? c.real : '<span class="mut">–</span>', true);
+  for (const code of ["RTU","PRO","TEL"]){
+    const t = res.teams.find(x => x.code === code); if (!t) continue;
+    const rows = res.items[code], s = itemSum(res, code);
+    h += `<div class="sect">${t.sec}. ${esc(t.title)}</div><div class="tw" style="margin-bottom:10px"><table><thead><tr><th rowspan="2" style="width:46px">No</th><th rowspan="2">Uraian</th><th rowspan="2">Sat</th><th colspan="2">Volume</th><th rowspan="2">Keterangan</th></tr><tr><th>Kontrak</th><th>Realisasi</th></tr></thead><tbody>`
+      + rows.map(x => `<tr class="${x.real<x.kontrak?"low":""}"><td class="n">${x.no}</td><td>${esc(x.uraian)}</td><td class="c">${esc(x.sat)}</td><td class="num">${x.kontrak}</td><td class="num">${x.real}</td><td>${esc(x.ket)}</td></tr>`).join("")
+      + `<tr class="tot"><td colspan="3" class="c">PERSENTASE</td><td colspan="2" class="c">${fp(pct(s.r,s.k))}</td><td></td></tr></tbody></table></div>`;
+  }
+  const sm = summary(res), avg = sm.reduce((a,x)=>a+x.v,0)/sm.length;
+  h += `<div class="sect">Ringkasan Pencapaian</div><div class="tw" style="max-width:720px"><table><tbody>`
+    + sm.map(x => `<tr><td class="n" style="width:46px">${x.sec}</td><td>${esc(x.name)}</td><td class="c" style="width:110px">${fp(x.v)}</td></tr>`).join("")
+    + `<tr class="tot"><td colspan="2" class="c">PENCAPAIAN RATA-RATA</td><td class="c">${fp(avg)}</td></tr></tbody></table></div></div>`;
+  return h;
+}
+
+/* ===================== EXPORT EXCEL (FORMAT EXPORT) ===================== */
+const THIN = {style:"thin", color:{argb:"FF000000"}}, BRD = {top:THIN,left:THIN,bottom:THIN,right:THIN};
+const FILL = {type:"pattern", pattern:"solid", fgColor:{argb:"FF0B5FA5"}}, FILL2 = {type:"pattern", pattern:"solid", fgColor:{argb:"FFEAF1F8"}};
+function mbox(ws, r1,c1,r2,c2, val, o={}){
+  if (r1!==r2 || c1!==c2) ws.mergeCells(r1,c1,r2,c2);
+  for (let r=r1;r<=r2;r++) for (let c=c1;c<=c2;c++){
+    const x = ws.getCell(r,c);
+    if (o.border !== false) x.border = BRD;
+    if (o.head){ x.fill = FILL; x.font = {bold:true, color:{argb:"FFFFFFFF"}}; }
+    else if (o.tot){ x.fill = FILL2; x.font = {bold:true}; }
+    if (o.bold && !o.head) x.font = {bold:true, size:o.size};
+    x.alignment = {horizontal:o.left?"left":"center", vertical:"middle", wrapText:true};
+  }
+  const m = ws.getCell(r1,c1); if (val !== undefined) m.value = val; if (o.fmt) m.numFmt = o.fmt;
+  return m;
+}
+async function download(wb, name){
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
+}
+async function exportFormat(res){
+  try{
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Format Export", {views:[{showGridLines:false}], pageSetup:{orientation:"portrait", fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:9}});
+    ws.columns = [{width:2},{width:6},{width:54},{width:18},{width:18},{width:18},{width:42}];
+    mbox(ws,1,2,1,7,"LAMPIRAN SARANA, PERALATAN DAN APD",{border:false,bold:true,size:14});
+    mbox(ws,2,2,2,7,`${periodText(res.st)} | Unit: ${res.units.length===UNITS.length?"Semua":res.units.join(", ")} | Team: ${res.teams.length===3?"Semua":res.teams.map(t=>t.name).join(", ")}`,{border:false});
+    let r = 4; mbox(ws,r,2,r,3,"A. Kendaraan",{border:false,left:true,bold:true}); r++;
+    const ref = {};
+    for (const isReal of [false,true]){
+      mbox(ws,r,4,r,6,isReal?"Realisasi":"Kontrak",{head:true}); r++;
+      mbox(ws,r,2,r+1,2,"NO",{head:true}); mbox(ws,r,3,r+1,3,"Lokasi",{head:true}); mbox(ws,r,4,r,6,"FUNGSI/TIM",{head:true});
+      TEAMS.forEach((t,i) => mbox(ws,r+1,4+i,r+1,4+i,t.short,{head:true})); r += 2;
+      const first = r;
+      res.units.forEach((u,i) => { mbox(ws,r,2,r,2,i+1); mbox(ws,r,3,r,3,u,{left:true});
+        TEAMS.forEach((t,j) => { const c = res.kend[u][t.code]; mbox(ws,r,4+j,r,4+j, c ? (isReal ? c.real : c.kontrak) : "-"); }); r++; });
+      mbox(ws,r,2,r,3,"JUMLAH",{tot:true});
+      TEAMS.forEach((t,j) => { const L = String.fromCharCode(68+j); mbox(ws,r,4+j,r,4+j, res.teams.includes(t) ? {formula:`SUM(${L}${first}:${L}${r-1})`} : "-", {tot:true}); });
+      ref[isReal?"real":"kon"] = r; r += 2;
+    }
+    r -= 1; mbox(ws,r,2,r,3,"PERSENTASE",{tot:true});
+    TEAMS.forEach((t,j) => { const L = String.fromCharCode(68+j); mbox(ws,r,4+j,r,4+j, res.teams.includes(t) ? {formula:`IFERROR(${L}${ref.real}/${L}${ref.kon},0)`} : "-", {tot:true, fmt:"0.0%"}); });
+    const sumAddr = {}; sumAddr.A = `IFERROR(SUM(D${ref.real}:F${ref.real})/SUM(D${ref.kon}:F${ref.kon}),0)`;
+    r += 2;
+    for (const code of ["RTU","PRO","TEL"]){
+      const t = res.teams.find(x=>x.code===code); if (!t) continue;
+      mbox(ws,r,2,r,7,`${t.sec}. ${t.title}`,{border:false,left:true,bold:true}); r++;
+      mbox(ws,r,2,r+1,2,"No",{head:true}); mbox(ws,r,3,r+1,3,"Uraian",{head:true}); mbox(ws,r,4,r+1,4,"Sat",{head:true});
+      mbox(ws,r,5,r,6,"Volume",{head:true}); mbox(ws,r,7,r+1,7,"Keterangan",{head:true});
+      mbox(ws,r+1,5,r+1,5,"Kontrak",{head:true}); mbox(ws,r+1,6,r+1,6,"Realisasi",{head:true}); r += 2;
+      const first = r;
+      for (const x of res.items[code]){ mbox(ws,r,2,r,2,x.no); mbox(ws,r,3,r,3,x.uraian,{left:true}); mbox(ws,r,4,r,4,x.sat); mbox(ws,r,5,r,5,x.kontrak); mbox(ws,r,6,r,6,x.real); mbox(ws,r,7,r,7,x.ket,{left:true}); r++; }
+      mbox(ws,r,2,r,4,"PERSENTASE",{tot:true});
+      const c = mbox(ws,r,5,r,6,{formula:`IFERROR(SUM(F${first}:F${r-1})/SUM(E${first}:E${r-1}),0)`},{tot:true,fmt:"0.0%"}); mbox(ws,r,7,r,7,"",{tot:true});
+      sumAddr[t.sec] = `E${r}`; r += 3;
+    }
+    const secs = Object.keys(sumAddr).sort(); const names = {A:"Kendaraan"}; TEAMS.forEach(t=>names[t.sec]=t.title);
+    mbox(ws,r,2,r,7,"RINGKASAN PENCAPAIAN",{head:true}); r++;
+    const f0 = r;
+    for (const s of secs){ mbox(ws,r,2,r,2,s); mbox(ws,r,3,r,3,names[s],{left:true}); mbox(ws,r,4,r,4,{formula:sumAddr[s]},{fmt:"0.0%"}); r++; }
+    mbox(ws,r,2,r,3,"PENCAPAIAN RATA-RATA",{tot:true}); mbox(ws,r,4,r,4,{formula:`AVERAGE(D${f0}:D${r-1})`},{tot:true,fmt:"0.0%"});
+    await download(wb, `Ceklist_Sarana_Alker_${res.st.tahun}.xlsx`);
+    toast("✔ File Excel berhasil dibuat");
+  }catch(e){ console.error(e); toast("Gagal export: " + e.message, true); }
+}
+
+/* ===================== MONITORING KEKURANGAN ===================== */
+let kurOpt = {onlyLack:true, sort:"asli", q:""};
+function renderKur(){ if (!$("#kurFilter").children.length) buildFilter($("#kurFilter"), KUR, renderKur); drawKur(); }
+function kurData(res){
+  const items = [], kend = [];
+  for (const t of res.teams) for (const x of res.items[t.code]) items.push({...x, team:t, lack:Math.max(0,x.kontrak-x.real), cap:pct(x.real,x.kontrak)});
+  for (const u of res.units) for (const t of res.teams){ const c = res.kend[u][t.code]; if (c.kontrak>0) kend.push({unit:u, team:t, ...c, lack:Math.max(0,c.kontrak-c.real)}); }
+  return {items, kend};
+}
+function drawKur(){
+  const body = $("#kurBody"), res = compute(KUR);
+  if (!res.units.length || !res.teams.length || !KUR.months.size){ body.innerHTML = '<div class="card mut">Pilih minimal satu Bulan, Unit dan Team.</div>'; return; }
+  const {items, kend} = kurData(res);
+  const lackItems = items.filter(x=>x.lack>0), lackKend = kend.filter(x=>x.lack>0);
+  const totLack = lackItems.reduce((a,x)=>a+x.lack,0), totK = items.reduce((a,x)=>a+x.kontrak,0), totR = items.reduce((a,x)=>a+Math.min(x.real,x.kontrak),0);
+  let list = items.filter(x => (!kurOpt.onlyLack || x.lack>0) && (!kurOpt.q || x.uraian.toLowerCase().includes(kurOpt.q.toLowerCase())));
+  if (kurOpt.sort==="lack") list.sort((a,b)=>b.lack-a.lack); else if (kurOpt.sort==="cap") list.sort((a,b)=>a.cap-b.cap);
+  const kendList = kurOpt.onlyLack ? lackKend : kend;
+  const uh = res.units.map(u=>`<th>${esc(u)}</th>`).join("");
+  body.innerHTML = `
+  <div class="row" style="margin-bottom:12px"><span class="pill">Periode: ${esc(periodText(KUR))}</span>
+    <span class="pill ${res.filled===res.total?"g":"y"}">Data terisi ${res.filled} dari ${res.total} kombinasi unit-team</span><span class="sp"></span>
+    <button class="btn ok" id="btnKurExp">⬇ Export Excel</button></div>
+  <div class="note info">Kekurangan = Kontrak − Realisasi (seluruh unit terpilih; kontrak alat adalah total kontrak semua unit). Pilih semua Unit untuk gambaran kekurangan yang utuh. Kolom unit menunjukkan realisasi tiap unit (– = belum ada data).</div>
+  <div class="kpis">
+    <div class="kpi" style="border-left-color:var(--bad)"><div class="t">ITEM ALKER/APD KURANG</div><div class="v">${lackItems.length}</div><div class="s">dari ${items.length} item</div></div>
+    <div class="kpi" style="border-left-color:var(--warn)"><div class="t">TOTAL VOLUME KURANG</div><div class="v">${totLack}</div><div class="s">kapasitas terpenuhi ${fp(pct(totR,totK))}</div></div>
+    <div class="kpi" style="border-left-color:var(--bad)"><div class="t">KENDARAAN KURANG</div><div class="v">${lackKend.reduce((a,x)=>a+x.lack,0)}</div><div class="s">${lackKend.length} dari ${kend.length} unit-team</div></div>
+  </div>
+  <div class="card"><div class="row">
+    <label class="chip"><input type="checkbox" id="kOnly"${kurOpt.onlyLack?" checked":""}>Hanya yang kurang</label>
+    <div style="min-width:200px"><select id="kSort"><option value="asli">Urutan asli</option><option value="lack"${kurOpt.sort==="lack"?" selected":""}>Kekurangan terbanyak</option><option value="cap"${kurOpt.sort==="cap"?" selected":""}>Capaian terendah</option></select></div>
+    <div style="flex:1;min-width:200px"><input type="text" id="kQ" placeholder="Cari uraian alat…" value="${esc(kurOpt.q)}"></div></div></div>
+  <div class="card"><h2>Kendaraan</h2>${kendList.length ? `<div class="tw"><table><thead><tr><th>Unit</th><th>Team</th><th>Kontrak</th><th>Realisasi</th><th>Kekurangan</th><th>Keterangan</th></tr></thead><tbody>
+    ${kendList.map(x=>`<tr><td>${esc(x.unit)}</td><td>${esc(x.team.name)}</td><td class="num">${x.kontrak}</td><td class="num">${x.has?x.real:"–"}</td><td class="num" style="color:${x.lack?"var(--bad)":"var(--ok)"};font-weight:700">${x.lack}</td><td>${esc(x.ket)}</td></tr>`).join("")}</tbody></table></div>` : '<span class="pill g">✔ Tidak ada kekurangan kendaraan</span>'}</div>
+  <div class="card"><h2>Peralatan Kerja &amp; APD (${list.length} item)</h2>${list.length ? `<div class="tw"><table><thead><tr><th>Team</th><th>No</th><th>Uraian</th><th>Sat</th><th>Kontrak</th><th>Realisasi</th><th>Kurang</th><th>Capaian</th>${uh}<th>Keterangan</th></tr></thead><tbody>
+    ${list.map(x=>`<tr class="${x.lack?"low":""}"><td>${esc(x.team.short)}</td><td class="n">${x.no}</td><td>${esc(x.uraian)}</td><td class="c">${esc(x.sat)}</td><td class="num">${x.kontrak}</td><td class="num">${x.real}</td><td class="num" style="font-weight:700;color:${x.lack?"var(--bad)":"var(--ok)"}">${x.lack}</td><td class="c pc">${fp(x.cap)}</td>${res.units.map(u=>`<td class="c">${x.per[u]===null?'<span class="mut">–</span>':x.per[u]}</td>`).join("")}<td>${esc(x.ket)}</td></tr>`).join("")}</tbody></table></div>` : '<span class="pill g">✔ Semua alat kerja &amp; APD terpenuhi</span>'}</div>`;
+  $("#kOnly").onchange = e => { kurOpt.onlyLack = e.target.checked; drawKur(); };
+  $("#kSort").onchange = e => { kurOpt.sort = e.target.value; drawKur(); };
+  $("#kQ").oninput = e => { kurOpt.q = e.target.value; const p = e.target.selectionStart; drawKur(); const q=$("#kQ"); q.focus(); q.setSelectionRange(p,p); };
+  $("#btnKurExp").onclick = () => exportKur(res, list, kendList);
+}
+async function exportKur(res, list, kendList){
+  try{
+    const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Kekurangan", {views:[{showGridLines:false}]});
+    const U = res.units; const nc = 8 + U.length + 1;
+    ws.columns = [{width:2},{width:22},{width:6},{width:52},{width:8},{width:10},{width:11},{width:10},{width:10},...U.map(()=>({width:12})),{width:40}];
+    mbox(ws,1,2,1,nc,"MONITORING KEKURANGAN ALAT KERJA, APD DAN SARANA",{border:false,bold:true,size:14});
+    mbox(ws,2,2,2,nc,`${periodText(res.st)} | Unit: ${U.join(", ")}`,{border:false});
+    let r = 4; mbox(ws,r,2,r,nc,"A. Kendaraan",{border:false,left:true,bold:true}); r++;
+    ["Unit","Team","Kontrak","Realisasi","Kekurangan"].forEach((h,i)=>{}); 
+    mbox(ws,r,2,r,2,"Unit",{head:true}); mbox(ws,r,3,r,4,"Team",{head:true}); mbox(ws,r,5,r,6,"Kontrak",{head:true}); mbox(ws,r,7,r,7,"Realisasi",{head:true}); mbox(ws,r,8,r,8,"Kurang",{head:true}); r++;
+    for (const x of kendList){ mbox(ws,r,2,r,2,x.unit,{left:true}); mbox(ws,r,3,r,4,x.team.name,{left:true}); mbox(ws,r,5,r,6,x.kontrak); mbox(ws,r,7,r,7,x.has?x.real:"-"); mbox(ws,r,8,r,8,x.lack); r++; }
+    r += 1; mbox(ws,r,2,r,nc,"B. Peralatan Kerja dan APD",{border:false,left:true,bold:true}); r++;
+    const hd = ["Team","No","Uraian","Sat","Kontrak","Realisasi","Kurang","Capaian",...U,"Keterangan"];
+    hd.forEach((h,i) => mbox(ws,r,2+i,r,2+i,h,{head:true})); r++;
+    for (const x of list){
+      const vals = [x.team.short,x.no,x.uraian,x.sat,x.kontrak,x.real,x.lack,x.cap,...U.map(u=>x.per[u]===null?"-":x.per[u]),x.ket];
+      vals.forEach((v,i) => mbox(ws,r,2+i,r,2+i,v,{left:i===0||i===2||i===vals.length-1, fmt:i===7?"0.0%":undefined})); r++;
+    }
+    await download(wb, `Kekurangan_Alker_Sarana_${res.st.tahun}.xlsx`); toast("✔ File Excel berhasil dibuat");
+  }catch(e){ console.error(e); toast("Gagal export: " + e.message, true); }
+}
+
+/* ===================== INIT ===================== */
+(async function(){
+  $("#mode").textContent = API_URL ? "● Terhubung Google Sheet" : "● Mode lokal (uji coba)";
+  $("#mode").className = "pill " + (API_URL ? "g" : "y");
+  initInputFilters();
+  await loadDB();
+  renderInput();
+})();
+</script>
+</body>
+</html>
