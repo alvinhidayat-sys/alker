@@ -150,6 +150,8 @@ input[type=number]{-moz-appearance:textfield}
 .ub{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
 .ub .uh{min-width:140px;font-weight:700;background:#f6f9fc}
 @media(max-width:760px){.ub{flex-direction:column;gap:6px}.ub .uh{min-width:0}}
+td.rb{color:var(--bad)!important;font-weight:800;background:#fdecec}
+@media(max-width:760px){table.ct td.rb{background:none}}
 </style>
 </head>
 <body>
@@ -627,10 +629,10 @@ function drawKur(){
     const kLackSum = kLack.reduce((a,x)=>a+x.lack,0);
     const noData = res.tu[t.code].filter(u=>!res.kend[u][t.code].has), tuh = res.tu[t.code].map(u=>`<th>${esc(u)}</th>`).join("");
     const kTab = kRows.length ? `<div class="tw"><table class="ct"><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kekurangan</th></tr></thead><tbody>${
-      kRows.map(x=>`<tr><td class="ur">${esc(x.unit)}</td><td class="num" data-label="Target">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.has?x.real:"–"}</td><td class="num" data-label="Kekurangan">${lkb(x.lack,{type:"kend",title:`Kendaraan — ${x.unit}`,sub:t.name,rows:[x]})}</td></tr>`).join("")}</tbody></table></div>`
+      kRows.map(x=>`<tr><td class="ur">${esc(x.unit)}</td><td class="num" data-label="Target">${x.kontrak}</td><td class="num${(x.has?x.real:0)<x.kontrak?" rb":""}" data-label="Realisasi">${x.has?x.real:"–"}</td><td class="num" data-label="Kekurangan">${lkb(x.lack,{type:"kend",title:`Kendaraan — ${x.unit}`,sub:t.name,rows:[x]})}</td></tr>`).join("")}</tbody></table></div>`
       : '<span class="pill g">✔ Tidak ada kekurangan kendaraan</span>';
     const iTab = rows.length ? `<div class="tw"><table class="ct"><thead><tr><th>No</th><th>Uraian</th><th>Sat</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Capaian</th>${tuh}</tr></thead><tbody>${
-      rows.map(x=>`<tr class="${x.lack?"low":""}"><td class="n mh">${x.no}</td><td class="ur"><span class="mn">${x.no}. </span>${esc(x.uraian)}</td><td class="c" data-label="Satuan">${esc(x.sat)}</td><td class="num" data-label="Target">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.real}</td><td class="num" data-label="Kurang">${lkb(x.lack,{type:"item",x,res})}</td><td class="c pc" data-label="Capaian">${fp(x.cap)}</td>${res.tu[t.code].map(u=>`<td class="c" data-label="${esc(u)} (target ${x.kun[u]})">${x.per[u]===null?'<span class="mut">–</span>':x.per[u]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+      rows.map(x=>`<tr class="${x.lack?"low":""}"><td class="n mh">${x.no}</td><td class="ur"><span class="mn">${x.no}. </span>${esc(x.uraian)}</td><td class="c" data-label="Satuan">${esc(x.sat)}</td><td class="num" data-label="Target">${x.kontrak}</td><td class="num${x.real<x.kontrak?" rb":""}" data-label="Realisasi">${x.real}</td><td class="num" data-label="Kurang">${lkb(x.lack,{type:"item",x,res})}</td><td class="c pc" data-label="Capaian">${fp(x.cap)}</td>${res.tu[t.code].map(u=>`<td class="c${(x.per[u]||0)<x.kun[u]?" rb":""}" data-label="${esc(u)} (target ${x.kun[u]})">${x.per[u]===null?'–':x.per[u]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
       : '<span class="pill g">✔ Tidak ada item yang ditampilkan</span>';
     return `<details class="tsec" data-t="${t.code}"${kurOpen.has(t.code)?" open":""}><summary><span class="tn">${t.sec}. ${esc(t.name)}</span>
       <span class="pill ${lackT.length?"r":"g"}">${lackT.length} item kurang</span><span class="pill ${kLackSum?"y":"g"}">Kendaraan kurang ${kLackSum}</span><span class="pill">Capaian ${fp(pct(tr,tk))}</span>
@@ -671,13 +673,13 @@ function showDetail(d){
       `<div class="mst"><span class="pill">Target Total: ${x.kontrak} ${esc(x.sat)}</span><span class="pill g">Total Realisasi: ${x.real} ${esc(x.sat)}</span><span class="pill r">Kurang: ${x.lack} ${esc(x.sat)}</span></div>
       <div class="tw"><table><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${us.map(u => {
         const has = x.per[u] !== null, lk = Math.max(0, x.kun[u] - (x.per[u] || 0));
-        return `<tr><td>${esc(u)}</td><td class="c">${x.kun[u]}</td><td class="c">${has ? x.per[u] : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:${lk?"var(--bad)":"var(--ok)"}">${lk}</b></td><td class="c">${has && x.bln[u] ? MONTHS[x.bln[u]-1] : "–"}</td><td>${esc(x.ku[u]) || '<span class="mut">—</span>'}</td></tr>`; }).join("")}
+        return `<tr><td>${esc(u)}</td><td class="c">${x.kun[u]}</td><td class="c${(x.per[u]||0)<x.kun[u]?" rb":""}">${has ? x.per[u] : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:${lk?"var(--bad)":"var(--ok)"}">${lk}</b></td><td class="c">${has && x.bln[u] ? MONTHS[x.bln[u]-1] : "–"}</td><td>${esc(x.ku[u]) || '<span class="mut">—</span>'}</td></tr>`; }).join("")}
         <tr class="tot"><td>TOTAL</td><td class="c">${x.kontrak}</td><td class="c">${x.real}</td><td class="c">${x.lack}</td><td colspan="2"></td></tr></tbody></table></div>`);
   } else {
     showModal(`${esc(d.title)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">${esc(d.sub)}</div>`,
       `<div class="mst"><span class="pill">Target Total: ${d.rows.reduce((a,c)=>a+c.kontrak,0)}</span><span class="pill g">Total Realisasi: ${d.rows.reduce((a,c)=>a+c.real,0)}</span><span class="pill r">Kurang: ${d.rows.reduce((a,c)=>a+c.lack,0)}</span></div>
       <div class="tw"><table><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${d.rows.map(c =>
-        `<tr><td>${esc(c.unit)}</td><td class="c">${c.kontrak}</td><td class="c">${c.has ? c.real : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:var(--bad)">${c.lack}</b></td><td class="c">${c.has && c.bulan ? MONTHS[c.bulan-1] : "–"}</td><td>${esc(c.ket) || '<span class="mut">—</span>'}</td></tr>`).join("")}
+        `<tr><td>${esc(c.unit)}</td><td class="c">${c.kontrak}</td><td class="c${(c.has?c.real:0)<c.kontrak?" rb":""}">${c.has ? c.real : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:var(--bad)">${c.lack}</b></td><td class="c">${c.has && c.bulan ? MONTHS[c.bulan-1] : "–"}</td><td>${esc(c.ket) || '<span class="mut">—</span>'}</td></tr>`).join("")}
         ${d.rows.length>1?`<tr class="tot"><td>TOTAL</td><td class="c">${d.rows.reduce((a,c)=>a+c.kontrak,0)}</td><td class="c">${d.rows.reduce((a,c)=>a+c.real,0)}</td><td class="c">${d.rows.reduce((a,c)=>a+c.lack,0)}</td><td colspan="2"></td></tr>`:""}</tbody></table></div>`);
   }
 }
