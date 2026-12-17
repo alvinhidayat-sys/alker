@@ -146,6 +146,10 @@ input[type=number]{-moz-appearance:textfield}
 #mBody{padding:14px 16px;overflow:auto}
 .mst{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 @media(max-width:760px){.modal{align-items:flex-end;padding:0}.mbox{border-radius:16px 16px 0 0;max-height:88vh}.tsec>summary{padding:12px}.tsec .tbody{padding:8px}}
+
+.ub{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-top:1px dashed var(--line)}
+.ub .uh{min-width:140px;font-weight:700;background:#f6f9fc}
+@media(max-width:760px){.ub{flex-direction:column;gap:6px}.ub .uh{min-width:0}}
 </style>
 </head>
 <body>
@@ -207,7 +211,22 @@ const TEAMS = [
 ];
 const MONTHS = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const ITEMS = {"RTU": [[1, "Tangga lipat (setara kisbrow) TELESKOPIK 9M", "buah", 6], [2, "HP 8/128Gb, dual sim setara XiaomiRedmi Note 11 pro", "buah", 6], [3, "Alat Pangkas / Parang", "buah", 6], [4, "Rambu K3 + Safety Cone", "set", 6], [5, "Sarung Tangan 20 kV", "buah", 6], [6, "Switch Hub", "buah", 6], [7, "Lisensi Radio + Kabel Data", "set", 6], [8, "Vacum Cleaner Kecil (portable)", "buah", 6], [9, "Tang Ampere", "buah", 6], [10, "Moxa Serial (USB to Serial)", "buah", 6], [11, "Kunci Inggris 8\"", "buah", 6], [12, "Tang Kombinasi", "buah", 6], [13, "Tang Potong", "buah", 6], [14, "Handy Talkie", "buah", 6], [15, "Tang Lancip", "buah", 6], [16, "Tang Krimping Scun", "buah", 6], [17, "Tang Krimping RJ45 + LAN Tester", "buah", 6], [18, "Tang Krimping Ferules", "buah", 6], [19, "Pengupas Kabel", "buah", 6], [20, "Obeng (plus dan minus)", "set", 6], [21, "Hex Key Long set (Kunci L)", "buah", 6], [22, "Torx Key Long Set (Kunci Bintang)", "buah", 6], [23, "Solder", "buah", 6], [24, "Timah", "buah", 6], [25, "Tespen", "buah", 6], [26, "Kunci Ring Set", "set", 6], [27, "Kunci pas set", "set", 6], [28, "Kuas", "buah", 6], [29, "Laptop", "buah", 6], [30, "Insulating Stick 20 Kv", "buah", 6], [31, "Baterai Tester Digital", "buah", 6], [32, "Kursi Lipat", "buah", 6], [33, "Meja Lipat (untuk laptop)", "buah", 6], [34, "Inverter Mobil 12V-220V", "buah", 6], [35, "Kabel Roll", "buah", 6], [36, "Safety Belt (Full Body harnes)", "buah", 6], [37, "Helm Safety warna kuning setara Delta Plus", "buah", 15], [38, "Sarung Tangan 20 kV", "psg", 6], [39, "Sarung tangan setara Jogger", "psg", 15], [40, "Jas Hujan", "buah", 15], [41, "Kotak P3K lengkap", "set", 6], [42, "Sepatu Safety setara Jogger", "psg", 15], [43, "Kacamata safety (UV)", "buah", 15], [44, "Senter Kepala", "buah", 6], [45, "Payung Besar", "buah", 6], [46, "Sepatu Safety 20 KV Kelas 2", "buah", 6], [47, "Sarung Tangan Safety 1 KV", "buah", 15]], "TEL": [[1, "Tangga lipat (setara kisbrow) TELESKOPIK 9M", "buah", 2], [2, "HP 8/128Gb, dual sim setara XiaomiRedmi Note 11 pro", "buah", 2], [3, "Alat Pangkas / Parang", "buah", 2], [4, "Rambu K3 + Safety Cone", "set", 2], [5, "Switch Hub", "buah", 2], [6, "Lisensi Radio + Kabel Data", "set", 2], [7, "Vacum Cleaner Kecil (portable)", "buah", 2], [8, "Tang Ampere", "buah", 2], [9, "Kunci Inggris 8\"", "buah", 2], [10, "Tang Kombinasi", "buah", 2], [11, "VSWR Meter", "buah", 2], [12, "Tang Potong", "buah", 2], [13, "Handy Talkie", "buah", 2], [14, "Tang Lancip", "buah", 2], [15, "Tang Krimping Scun", "buah", 2], [16, "Tang Krimping RJ45 + LAN Tester", "buah", 2], [17, "Tang Krimping Ferules", "buah", 2], [18, "Pengupas Kabel", "buah", 2], [19, "Obeng (plus dan minus)", "set", 2], [20, "Hex Key Long set (Kunci L)", "buah", 2], [21, "Torx Key Long Set (Kunci Bintang)", "buah", 2], [22, "Solder", "buah", 2], [23, "Timah", "buah", 2], [24, "Tespen", "buah", 2], [25, "Kunci pas set", "set", 2], [26, "Kuas", "buah", 2], [27, "Laptop", "buah", 2], [28, "Baterai Tester Digital", "buah", 2], [29, "Kursi Lipat", "buah", 2], [30, "Meja Lipat (untuk laptop)", "buah", 2], [31, "Inverter Mobil 12V-220V", "buah", 2], [32, "Kabel Roll", "buah", 2], [33, "Safety Belt (Full Body harnes)", "buah", 2], [34, "Helm Safety warna kuning setara Delta Plus", "buah", 4], [35, "Sarung tangan setara Jogger", "psg", 4], [36, "Jas Hujan", "buah", 4], [37, "Kotak P3K lengkap", "set", 2], [38, "Sepatu Safety setara Jogger", "psg", 4], [39, "Kacamata safety (UV)", "buah", 4], [40, "Senter Kepala", "buah", 2], [41, "Vector Network Analyzer", "buah", 2], [42, "Kabel Data Motorolla 1 set (3 jenis)", "set", 2], [43, "Sarung Tangan Safety 1 Kv", "buah", 4], [44, "Payung Besar", "buah", 2]], "PRO": [[1, "Tangga lipat (setara kisbrow) TELESKOPIK 9M", "buah", 7], [2, "HP 8/128Gb, dual sim setara XiaomiRedmi Note 11 pro", "buah", 7], [3, "Alat Pangkas / Parang", "buah", 7], [4, "Rambu K3 + Safety Cone", "set", 7], [5, "Sarung Tangan 20 kV", "buah", 7], [6, "Vacum Cleaner Kecil (portable)", "buah", 7], [7, "Multimeter Digital (Fluke)", "buah", 7], [8, "Moxa Serial (USB to Serial)", "buah", 7], [9, "Kunci Inggris 8\"", "buah", 7], [10, "Tang Kombinasi", "buah", 7], [11, "UGREEN LAN ADAPTER (USB to LAN)", "buah", 7], [12, "Tang Potong", "buah", 7], [13, "HT Icom", "buah", 7], [14, "Tang Lancip", "buah", 7], [15, "Tang Krimping Scun", "buah", 7], [16, "Pengupas Kabel", "buah", 7], [17, "ObengTekiro (plus dan minus) 1 set", "set", 7], [18, "Hex Key Long set (Kunci L)", "buah", 7], [19, "Torx Key Long Set (Kunci Bintang)", "buah", 7], [20, "Tespen", "buah", 7], [21, "Kunci Ring Set", "set", 7], [22, "Kunci pas set", "set", 7], [23, "Kuas", "buah", 7], [24, "Laptop", "buah", 7], [25, "Voltage Detector 35 kV Equival", "buah", 7], [26, "Baterai Tester Digital", "buah", 7], [27, "Kursi Lipat", "buah", 7], [28, "Meja Lipat (untuk laptop)", "buah", 7], [29, "Kabel Roll", "buah", 7], [30, "Safety Belt (Full Body harnes)", "buah", 7], [31, "Helm Safety warna kuning setara Delta Plus", "buah", 14], [32, "Sarung tangan setara Jogger", "psg", 14], [33, "Jas Hujan", "buah", 14], [34, "Kotak P3K lengkap", "set", 7], [35, "Sepatu Safety setara Jogger", "psg", 14], [36, "Kacamata safety (UV)", "buah", 14], [37, "Senter Kepala", "buah", 7], [38, "Life Vest", "buah", 14], [39, "Phase Sequence", "buah", 7], [40, "Tenda Lipat Otomatis 2x2", "buah", 7], [41, "Sarung Tangan Safety 1 KV", "buah", 14], [42, "Sarung Tangan Safety 20 KV", "buah", 7], [43, "Sepatu Safety 20 KV", "buah", 7]]};   // [no, uraian, satuan, kontrak]
-const KEND  = {"Manado": {"RTU": 1, "TEL": 1, "PRO": 2}, "Kotamobagu": {"RTU": 1, "TEL": 0, "PRO": 1}, "Gorontalo": {"RTU": 1, "TEL": 0, "PRO": 1}, "Toli-Toli": {"RTU": 1, "TEL": 0, "PRO": 1}, "Palu": {"RTU": 1, "TEL": 1, "PRO": 1}, "Luwuk": {"RTU": 1, "TEL": 0, "PRO": 1}};    // kontrak kendaraan per unit per team
+// Komposisi tim Har per unit (1 tim = 2 orang). Ubah angka di sini bila jumlah tim berubah.
+const TU = {
+  RTU:{"Manado":2,"Luwuk":1,"Gorontalo":1,"Palu":1,"Toli-Toli":1},
+  PRO:{"Manado":2,"Kotamobagu":1,"Luwuk":1,"Gorontalo":1,"Palu":1,"Toli-Toli":1},
+  TEL:{"Manado":1,"Palu":1}
+};
+const ORG_PER_TIM = 2;
+const teamCount = (c,u) => (TU[c] && TU[c][u]) || 0;
+const teamTotal = c => Object.values(TU[c]).reduce((a,b)=>a+b,0);
+const availTeams = u => TEAMS.filter(t => teamCount(t.code,u) > 0);
+// Volume kontrak di Excel = total seluruh unit. Jika habis dibagi jumlah tim -> kelipatan per tim
+// (1 = per tim, 2 = melekat per orang). Jika tidak habis dibagi -> dianggap melekat per orang (2 per tim).
+function itemMult(code,total){ const T = teamTotal(code); return total % T === 0 ? total / T : ORG_PER_TIM; }
+function unitKontrak(code,total,u){ return itemMult(code,total) * teamCount(code,u); }
+const KEND = {}; // kontrak kendaraan: 1 kendaraan per tim
+UNITS.forEach(u => { KEND[u] = {}; TEAMS.forEach(t => KEND[u][t.code] = teamCount(t.code,u)); });
 const YEARS = [2025,2026,2027,2028,2029,2030];
 
 /* ===================== UTIL ===================== */
@@ -267,16 +286,23 @@ $("#btnReload").onclick = async () => { if (dirty && !confirm("Perubahan belum d
 let dirty = false;
 const now = new Date();
 function fillSel(el, arr, sel){ el.innerHTML = arr.map(([v,t]) => `<option value="${esc(v)}"${String(v)===String(sel)?" selected":""}>${esc(t)}</option>`).join(""); }
+function fillInTeams(keep){
+  const av = availTeams($("#inUnit").value);
+  fillSel($("#inTeam"), av.map(t=>[t.code, t.name + (teamCount(t.code,$("#inUnit").value)>1 ? ` (${teamCount(t.code,$("#inUnit").value)} tim)` : "")]), av.some(t=>t.code===keep) ? keep : av[0].code);
+  $("#inTeam").dataset.prev = $("#inTeam").value;
+}
 function initInputFilters(){
   fillSel($("#inTahun"), YEARS.map(y=>[y,y]), YEARS.includes(now.getFullYear()) ? now.getFullYear() : YEARS[0]);
   fillSel($("#inBulan"), MONTHS.map((m,i)=>[i+1,m]), now.getMonth()+1);
   fillSel($("#inUnit"), UNITS.map(u=>[u,u]));
-  fillSel($("#inTeam"), TEAMS.map(t=>[t.code,t.name]));
+  fillInTeams();
   ["inTahun","inBulan","inUnit","inTeam"].forEach(id => {
     const el = $("#"+id); el.dataset.prev = el.value;
     el.addEventListener("change", () => {
       if (dirty && !confirm("Ada perubahan yang belum disimpan. Ganti filter?")){ el.value = el.dataset.prev; return; }
-      el.dataset.prev = el.value; dirty = false; renderInput();
+      el.dataset.prev = el.value; dirty = false;
+      if (id === "inUnit") fillInTeams($("#inTeam").value);
+      renderInput();
     });
   });
 }
@@ -288,7 +314,7 @@ function renderInput(){
   const kv = ex?.get("KEND");
   const rows = ITEMS[s.team].map(([no,ur,sat,k]) => {
     const id = s.team+"-"+no, r = ex?.get(id);
-    return `<tr><td class="n mh">${no}</td><td class="ur"><span class="mn">${no}. </span>${esc(ur)}</td><td class="c" data-label="Satuan">${esc(sat)}</td><td class="num" data-label="Kontrak (semua unit)">${k}</td>
+    return `<tr><td class="n mh">${no}</td><td class="ur"><span class="mn">${no}. </span>${esc(ur)}</td><td class="c" data-label="Satuan">${esc(sat)}</td><td class="num" data-label="Target (unit ini)">${unitKontrak(s.team,k,s.unit)}</td>
       <td class="c" data-label="Realisasi"><div class="stp"><button type="button" class="sb" data-d="-1" aria-label="Kurangi">−</button><input type="number" inputmode="numeric" min="0" step="1" class="in-num" data-id="${id}" value="${r ? r.realisasi : ""}" placeholder="0"><button type="button" class="sb" data-d="1" aria-label="Tambah">+</button></div></td>
       <td class="kt" data-label="Keterangan"><input type="text" data-ket="${id}" value="${esc(r?.keterangan||"")}" placeholder="Keterangan"></td></tr>`;
   }).join("");
@@ -304,15 +330,15 @@ function renderInput(){
   <div class="card">
     <h2>A. Kendaraan</h2>
     <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
-      <div><label class="l">Kontrak (unit ini)</label><input type="text" value="${kk}" disabled></div>
+      <div><label class="l">Target (unit ini)</label><input type="text" value="${kk}" disabled></div>
       <div><label class="l">Realisasi</label><div class="stp"><button type="button" class="sb" data-d="-1">−</button><input type="number" inputmode="numeric" min="0" step="1" id="inKend" class="in-num" value="${kv ? kv.realisasi : ""}" placeholder="0"><button type="button" class="sb" data-d="1">+</button></div></div>
       <div style="grid-column:span 2"><label class="l">Keterangan</label><input type="text" id="inKendKet" value="${esc(kv?.keterangan||"")}" placeholder="Keterangan"></div>
     </div>
   </div>
   <div class="card">
     <div class="row"><h2 style="margin:0">${team.sec}. ${esc(team.title)}</h2><span class="sp"></span><span class="pill" id="inStat"></span></div>
-    <div class="note info" style="margin-top:10px">Kolom <b>Kontrak</b> adalah volume kontrak seluruh unit. Isi <b>Realisasi</b> sesuai jumlah yang dimiliki/terpenuhi di unit <b>${esc(s.unit)}</b>.</div>
-    <div class="tw"><table class="ct"><thead><tr><th style="width:46px">No</th><th>Uraian</th><th style="width:70px">Sat</th><th style="width:80px">Kontrak</th><th style="width:110px">Realisasi</th><th style="min-width:200px">Keterangan</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="note info" style="margin-top:10px"><b>${esc(s.unit)}</b> memiliki <b>${teamCount(s.team,s.unit)} tim</b> (${teamCount(s.team,s.unit)*ORG_PER_TIM} orang). Kolom <b>Target</b> dihitung otomatis: peralatan per tim × jumlah tim, peralatan yang melekat pada petugas × jumlah orang. Isi <b>Realisasi</b> sesuai jumlah yang sudah dimiliki unit ini.</div>
+    <div class="tw"><table class="ct"><thead><tr><th style="width:46px">No</th><th>Uraian</th><th style="width:70px">Sat</th><th style="width:80px">Target</th><th style="width:110px">Realisasi</th><th style="min-width:200px">Keterangan</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>
   <div class="sticky-save"><button class="btn ok" id="btnSave">💾 Simpan ke Google Sheet</button></div>`;
   const upd = () => { const n=[...document.querySelectorAll("#inBody input[data-id]")].filter(i=>i.value!=="").length; $("#inStat").textContent = `Terisi ${n} dari ${ITEMS[s.team].length} item`; };
@@ -350,7 +376,7 @@ async function saveInput(){
   rows.push({kategori:"Kendaraan", itemId:"KEND", no:"", uraian:"Kendaraan", sat:"unit", kontrak:KEND[s.unit][s.team], realisasi:num($("#inKend").value), keterangan:$("#inKendKet").value.trim()});
   for (const [no,ur,sat,k] of ITEMS[s.team]){
     const id = s.team+"-"+no;
-    rows.push({kategori:team.short, itemId:id, no, uraian:ur, sat, kontrak:k,
+    rows.push({kategori:team.short, itemId:id, no, uraian:ur, sat, kontrak:unitKontrak(s.team,k,s.unit),
       realisasi:num(document.querySelector(`[data-id="${id}"]`).value), keterangan:document.querySelector(`[data-ket="${id}"]`).value.trim()});
   }
   const btn = $("#btnSave"); btn.disabled = true; btn.textContent = "Menyimpan…";
@@ -361,25 +387,42 @@ async function saveInput(){
 }
 
 /* ===================== KOMPONEN FILTER (MONITORING) ===================== */
-function newFilterState(){ return {tahun: YEARS.includes(now.getFullYear()) ? now.getFullYear() : YEARS[0], months:new Set(MONTHS.map((_,i)=>i+1)), units:new Set(UNITS), teams:new Set(TEAMS.map(t=>t.code))}; }
+function allPairs(){ const s = new Set(); UNITS.forEach(u => availTeams(u).forEach(tm => s.add(u+"|"+tm.code))); return s; }
+function newFilterState(){ return {tahun: YEARS.includes(now.getFullYear()) ? now.getFullYear() : YEARS[0], months:new Set(MONTHS.map((_,i)=>i+1)), pairs:allPairs()}; }
 const MON = newFilterState(), KUR = newFilterState();
 function buildFilter(el, st, cb){
-  const grp = (lbl, key, opts) => `<div class="fg"><div class="hd"><b>${lbl}</b><a data-all="${key}">Pilih semua</a><a data-none="${key}">Hapus</a></div>
-    <div class="chips">${opts.map(([v,t]) => `<label class="chip"><input type="checkbox" data-k="${key}" value="${esc(v)}"${st[key].has(key==="months"?+v:v)?" checked":""}>${esc(t)}</label>`).join("")}</div></div>`;
+  const monthsHtml = `<div class="fg"><div class="hd"><b>Bulan</b><a data-all="months">Pilih semua</a><a data-none="months">Hapus</a></div>
+    <div class="chips">${MONTHS.map((m,i)=>`<label class="chip"><input type="checkbox" data-k="months" value="${i+1}"${st.months.has(i+1)?" checked":""}>${m}</label>`).join("")}</div></div>`;
+  const quick = TEAMS.map(t => {
+    const ps = UNITS.filter(u=>teamCount(t.code,u)).map(u=>u+"|"+t.code), n = ps.filter(p=>st.pairs.has(p)).length;
+    return `<label class="chip"><input type="checkbox" data-q="${t.code}"${n===ps.length?" checked":""}>Semua ${esc(t.name)}</label>`;
+  }).join("");
+  const tree = UNITS.map(u => {
+    const av = availTeams(u), n = av.filter(t=>st.pairs.has(u+"|"+t.code)).length;
+    return `<div class="ub"><label class="chip uh"><input type="checkbox" data-u="${u}"${n===av.length?" checked":""}>${esc(u)}</label>
+      <div class="chips">${av.map(t=>`<label class="chip"><input type="checkbox" data-p="${esc(u)}|${t.code}"${st.pairs.has(u+"|"+t.code)?" checked":""}>${esc(t.name)}${teamCount(t.code,u)>1?` <span class="mut">(${teamCount(t.code,u)} tim)</span>`:""}</label>`).join("")}</div></div>`;
+  }).join("");
   el.innerHTML = `<div class="fg" style="max-width:220px"><div class="hd"><b>Tahun</b></div><select data-k="tahun">${YEARS.map(y=>`<option${y===st.tahun?" selected":""}>${y}</option>`).join("")}</select></div>`
-    + grp("Bulan","months",MONTHS.map((m,i)=>[i+1,m])) + grp("Unit","units",UNITS.map(u=>[u,u])) + grp("Team","teams",TEAMS.map(t=>[t.code,t.name]));
-  const val = (k,v) => k==="months" ? +v : v;
+    + monthsHtml
+    + `<div class="fg"><div class="hd"><b>Unit &amp; Team Har</b><a data-all="pairs">Pilih semua</a><a data-none="pairs">Hapus</a></div>
+       <div class="chips" style="margin-bottom:6px">${quick}</div><div class="tree">${tree}</div></div>`;
+  el.querySelectorAll("input[data-u]").forEach(i => { const u = i.dataset.u, av = availTeams(u), n = av.filter(t=>st.pairs.has(u+"|"+t.code)).length; i.indeterminate = n > 0 && n < av.length; });
+  const redraw = () => { buildFilter(el, st, cb); cb(); };
   el.onchange = e => {
-    const t = e.target;
-    if (t.dataset.k === "tahun") st.tahun = +t.value;
-    else if (t.type === "checkbox"){ const s = st[t.dataset.k], v = val(t.dataset.k, t.value); t.checked ? s.add(v) : s.delete(v); }
-    cb();
+    const t = e.target, d = t.dataset;
+    if (d.k === "tahun"){ st.tahun = +t.value; return cb(); }
+    if (d.k === "months"){ const v = +t.value; t.checked ? st.months.add(v) : st.months.delete(v); return cb(); }
+    if (d.p){ t.checked ? st.pairs.add(d.p) : st.pairs.delete(d.p); }
+    else if (d.u){ availTeams(d.u).forEach(tm => t.checked ? st.pairs.add(d.u+"|"+tm.code) : st.pairs.delete(d.u+"|"+tm.code)); }
+    else if (d.q){ UNITS.filter(u=>teamCount(d.q,u)).forEach(u => t.checked ? st.pairs.add(u+"|"+d.q) : st.pairs.delete(u+"|"+d.q)); }
+    redraw();
   };
   el.onclick = e => {
     const a = e.target.closest("a"); if (!a) return;
     const k = a.dataset.all || a.dataset.none;
-    el.querySelectorAll(`input[data-k="${k}"]`).forEach(i => { i.checked = !!a.dataset.all; const v = val(k,i.value); a.dataset.all ? st[k].add(v) : st[k].delete(v); });
-    cb();
+    if (k === "months"){ a.dataset.all ? MONTHS.forEach((_,i)=>st.months.add(i+1)) : st.months.clear(); }
+    else { st.pairs = a.dataset.all ? allPairs() : new Set(); }
+    redraw();
   };
 }
 function periodText(st){
@@ -397,29 +440,33 @@ function pick(tahun, months, unit, team){
   return best;
 }
 function compute(st){
-  const units = UNITS.filter(u => st.units.has(u)), teams = TEAMS.filter(t => st.teams.has(t.code));
-  const res = {units, teams, st, kend:{}, items:{}, filled:0, total:units.length*teams.length};
-  for (const u of units){ res.kend[u] = {};
-    for (const t of teams){
-      const p = pick(st.tahun, st.months, u, t.code), r = p?.map.get("KEND");
-      if (p) res.filled++;
-      res.kend[u][t.code] = {kontrak:KEND[u][t.code], real:r ? r.realisasi : 0, ket:r?.keterangan || "", has:!!p, bulan:p?.bulan};
-    }
+  const pairs = [];
+  for (const u of UNITS) for (const t of TEAMS) if (st.pairs.has(u+"|"+t.code) && teamCount(t.code,u)) pairs.push([u,t.code]);
+  const units = UNITS.filter(u => pairs.some(p=>p[0]===u)), teams = TEAMS.filter(t => pairs.some(p=>p[1]===t.code));
+  const tu = {}; teams.forEach(t => tu[t.code] = pairs.filter(p=>p[1]===t.code).map(p=>p[0]));
+  const res = {units, teams, tu, pairs, st, kend:{}, items:{}, filled:0, total:pairs.length};
+  for (const [u,c] of pairs){
+    (res.kend[u] = res.kend[u] || {});
+    const p = pick(st.tahun, st.months, u, c), r = p?.map.get("KEND");
+    if (p) res.filled++;
+    res.kend[u][c] = {kontrak:KEND[u][c], real:r ? r.realisasi : 0, ket:r?.keterangan || "", has:!!p, bulan:p?.bulan};
   }
   for (const t of teams){
     res.items[t.code] = ITEMS[t.code].map(([no,ur,sat,k]) => {
-      const id = t.code+"-"+no; let real = 0; const per = {}, kets = [], ku = {}, bln = {};
-      for (const u of units){
-        const p = pick(st.tahun, st.months, u, t.code), r = p?.map.get(id);
-        per[u] = p ? (r ? r.realisasi : 0) : null; ku[u] = r?.keterangan || ""; bln[u] = p?.bulan;
-        if (r){ real += r.realisasi; if (r.keterangan) kets.push(u + ": " + r.keterangan); }
+      const id = t.code+"-"+no; let real = 0, kon = 0, lack = 0, met = 0; const per = {}, ku = {}, bln = {}, kun = {}, kets = [];
+      units.forEach(u => { per[u] = null; kun[u] = null; ku[u] = ""; });
+      for (const u of tu[t.code]){
+        const kk = unitKontrak(t.code,k,u), p = pick(st.tahun, st.months, u, t.code), r = p?.map.get(id);
+        kun[u] = kk; kon += kk; per[u] = p ? (r ? r.realisasi : 0) : null; ku[u] = r?.keterangan || ""; bln[u] = p?.bulan;
+        const ru = per[u] || 0; real += ru; lack += Math.max(0, kk - ru); met += Math.min(ru, kk);
+        if (r && r.keterangan) kets.push(u + ": " + r.keterangan);
       }
-      return {id, no, uraian:ur, sat, kontrak:k, real, per, ku, bln, ket:kets.join("; ")};
+      return {id, no, uraian:ur, sat, kontrak:kon, real, lack, met, per, kun, ku, bln, ket:kets.join("; ")};
     });
   }
   return res;
 }
-function kendSum(res, tc){ let k=0, r=0; for (const u of res.units){ const c = res.kend[u][tc]; if (c){ k += c.kontrak; r += c.real; } } return {k, r}; }
+function kendSum(res, tc){ let k=0, r=0; for (const u of (res.tu[tc]||[])){ const c = res.kend[u][tc]; k += c.kontrak; r += c.real; } return {k, r}; }
 function itemSum(res, tc){ let k=0, r=0; for (const x of res.items[tc]){ k += x.kontrak; r += x.real; } return {k, r}; }
 function summary(res){
   const out = []; let kk=0, kr=0;
@@ -449,12 +496,12 @@ function drawMon(){
   $("#btnExp").onclick = () => exportFormat(res);
 }
 function missingCard(res){
-  const miss = res.teams.map(t => ({t, units:res.units.filter(u => !res.kend[u][t.code].has)})).filter(x => x.units.length);
+  const miss = res.teams.map(t => ({t, n:res.tu[t.code].length, units:res.tu[t.code].filter(u => !res.kend[u][t.code].has)})).filter(x => x.units.length);
   if (!miss.length) return `<div class="card" style="border-left:5px solid var(--ok)"><b>✔ Semua unit dan team sudah memiliki data</b> pada periode terpilih.</div>`;
   const tot = miss.reduce((a,x)=>a+x.units.length,0);
   return `<div class="card miss"><h2>⚠️ Belum ada data sama sekali: ${tot} dari ${res.total} kombinasi unit-team</h2>
     <div class="mut" style="margin-bottom:6px">Tidak ada isian pada bulan yang dicentang (${esc(periodText(res.st))}).</div>
-    ${miss.map(x => `<div class="mrow"><b>${esc(x.t.name)}</b> <span class="pill r">${x.units.length} dari ${res.units.length} unit belum ada data</span>
+    ${miss.map(x => `<div class="mrow"><b>${esc(x.t.name)}</b> <span class="pill r">${x.units.length} dari ${x.n} unit belum ada data</span>
       <div class="chips">${x.units.map(u=>`<span class="pill r">${esc(u)}</span>`).join("")}</div></div>`).join("")}</div>`;
 }
 function renderFormat(res){
@@ -463,7 +510,7 @@ function renderFormat(res){
   h += `<div class="sect">A. Kendaraan</div>`;
   const kt = (lbl, f, isReal) => {
     let s = `<div class="tw" style="margin-bottom:10px"><table><thead><tr><th rowspan="2" style="width:46px">NO</th><th rowspan="2">Lokasi</th><th colspan="3">${lbl}</th></tr><tr>${TEAMS.map(t=>`<th>${t.short}</th>`).join("")}</tr></thead><tbody>`;
-    res.units.forEach((u,i) => { s += `<tr><td class="n">${i+1}</td><td>${esc(u)}</td>${TEAMS.map(t => res.teams.includes(t) ? `<td class="c">${f(res.kend[u][t.code])}</td>` : '<td class="c mut">-</td>').join("")}</tr>`; });
+    res.units.forEach((u,i) => { s += `<tr><td class="n">${i+1}</td><td>${esc(u)}</td>${TEAMS.map(t => res.kend[u]?.[t.code] ? `<td class="c">${f(res.kend[u][t.code])}</td>` : '<td class="c mut">-</td>').join("")}</tr>`; });
     s += `<tr class="tot"><td colspan="2" class="c">JUMLAH</td>${TEAMS.map(t => res.teams.includes(t) ? `<td class="c">${isReal ? kendSum(res,t.code).r : kendSum(res,t.code).k}</td>` : '<td class="c">-</td>').join("")}</tr>`;
     if (isReal) s += `<tr class="tot"><td colspan="2" class="c">PERSENTASE</td>${TEAMS.map(t => { if (!res.teams.includes(t)) return '<td class="c">-</td>'; const x = kendSum(res,t.code); return `<td class="c">${fp(pct(x.r,x.k))}</td>`; }).join("")}</tr>`;
     return s + "</tbody></table></div>";
@@ -518,7 +565,7 @@ async function exportFormat(res){
       TEAMS.forEach((t,i) => mbox(ws,r+1,4+i,r+1,4+i,t.short,{head:true})); r += 2;
       const first = r;
       res.units.forEach((u,i) => { mbox(ws,r,2,r,2,i+1); mbox(ws,r,3,r,3,u,{left:true});
-        TEAMS.forEach((t,j) => { const c = res.kend[u][t.code]; mbox(ws,r,4+j,r,4+j, c ? (isReal ? c.real : c.kontrak) : "-"); }); r++; });
+        TEAMS.forEach((t,j) => { const c = res.kend[u]?.[t.code]; mbox(ws,r,4+j,r,4+j, c ? (isReal ? c.real : c.kontrak) : "-"); }); r++; });
       mbox(ws,r,2,r,3,"JUMLAH",{tot:true});
       TEAMS.forEach((t,j) => { const L = String.fromCharCode(68+j); mbox(ws,r,4+j,r,4+j, res.teams.includes(t) ? {formula:`SUM(${L}${first}:${L}${r-1})`} : "-", {tot:true}); });
       ref[isReal?"real":"kon"] = r; r += 2;
@@ -554,8 +601,8 @@ let kurOpt = {onlyLack:true, sort:"asli", q:""};
 function renderKur(){ if (!$("#kurFilter").children.length) buildFilter($("#kurFilter"), KUR, renderKur); drawKur(); }
 function kurData(res){
   const items = [], kend = [];
-  for (const t of res.teams) for (const x of res.items[t.code]) items.push({...x, team:t, lack:Math.max(0,x.kontrak-x.real), cap:pct(x.real,x.kontrak)});
-  for (const u of res.units) for (const t of res.teams){ const c = res.kend[u][t.code]; if (c.kontrak>0) kend.push({unit:u, team:t, ...c, lack:Math.max(0,c.kontrak-c.real)}); }
+  for (const t of res.teams) for (const x of res.items[t.code]) items.push({...x, team:t, cap:pct(x.real,x.kontrak)});
+  for (const [u,code] of res.pairs){ const c = res.kend[u][code]; kend.push({unit:u, team:teamBy(code), ...c, lack:Math.max(0,c.kontrak-c.real)}); }
   return {items, kend};
 }
 let KURD = [];
@@ -568,23 +615,22 @@ function drawKur(){
   KURD = [];
   const {items, kend} = kurData(res);
   const lackItems = items.filter(x=>x.lack>0), lackKend = kend.filter(x=>x.lack>0);
-  const totLack = lackItems.reduce((a,x)=>a+x.lack,0), totK = items.reduce((a,x)=>a+x.kontrak,0), totR = items.reduce((a,x)=>a+Math.min(x.real,x.kontrak),0);
+  const totLack = lackItems.reduce((a,x)=>a+x.lack,0), totK = items.reduce((a,x)=>a+x.kontrak,0), totR = items.reduce((a,x)=>a+x.met,0);
   let list = items.filter(x => (!kurOpt.onlyLack || x.lack>0) && (!kurOpt.q || x.uraian.toLowerCase().includes(kurOpt.q.toLowerCase())));
   if (kurOpt.sort==="lack") list.sort((a,b)=>b.lack-a.lack); else if (kurOpt.sort==="cap") list.sort((a,b)=>a.cap-b.cap);
   const kendList = kurOpt.onlyLack ? lackKend : kend;
-  const uh = res.units.map(u=>`<th>${esc(u)}</th>`).join("");
   const secs = res.teams.map(t => {
     const allT = items.filter(x=>x.team.code===t.code), lackT = allT.filter(x=>x.lack>0);
     const rows = list.filter(x=>x.team.code===t.code);
     const kT = kend.filter(x=>x.team.code===t.code), kLack = kT.filter(x=>x.lack>0), kRows = kurOpt.onlyLack ? kLack : kT;
     const tk = allT.reduce((a,x)=>a+x.kontrak,0), tr = allT.reduce((a,x)=>a+Math.min(x.real,x.kontrak),0);
     const kLackSum = kLack.reduce((a,x)=>a+x.lack,0);
-    const noData = res.units.filter(u=>!res.kend[u][t.code].has);
-    const kTab = kRows.length ? `<div class="tw"><table class="ct"><thead><tr><th>Unit</th><th>Kontrak</th><th>Realisasi</th><th>Kekurangan</th></tr></thead><tbody>${
-      kRows.map(x=>`<tr><td class="ur">${esc(x.unit)}</td><td class="num" data-label="Kontrak">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.has?x.real:"–"}</td><td class="num" data-label="Kekurangan">${lkb(x.lack,{type:"kend",title:`Kendaraan — ${x.unit}`,sub:t.name,rows:[x]})}</td></tr>`).join("")}</tbody></table></div>`
+    const noData = res.tu[t.code].filter(u=>!res.kend[u][t.code].has), tuh = res.tu[t.code].map(u=>`<th>${esc(u)}</th>`).join("");
+    const kTab = kRows.length ? `<div class="tw"><table class="ct"><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kekurangan</th></tr></thead><tbody>${
+      kRows.map(x=>`<tr><td class="ur">${esc(x.unit)}</td><td class="num" data-label="Target">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.has?x.real:"–"}</td><td class="num" data-label="Kekurangan">${lkb(x.lack,{type:"kend",title:`Kendaraan — ${x.unit}`,sub:t.name,rows:[x]})}</td></tr>`).join("")}</tbody></table></div>`
       : '<span class="pill g">✔ Tidak ada kekurangan kendaraan</span>';
-    const iTab = rows.length ? `<div class="tw"><table class="ct"><thead><tr><th>No</th><th>Uraian</th><th>Sat</th><th>Kontrak</th><th>Realisasi</th><th>Kurang</th><th>Capaian</th>${uh}</tr></thead><tbody>${
-      rows.map(x=>`<tr class="${x.lack?"low":""}"><td class="n mh">${x.no}</td><td class="ur"><span class="mn">${x.no}. </span>${esc(x.uraian)}</td><td class="c" data-label="Satuan">${esc(x.sat)}</td><td class="num" data-label="Kontrak">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.real}</td><td class="num" data-label="Kurang">${lkb(x.lack,{type:"item",x,res})}</td><td class="c pc" data-label="Capaian">${fp(x.cap)}</td>${res.units.map(u=>`<td class="c" data-label="${esc(u)}">${x.per[u]===null?'<span class="mut">–</span>':x.per[u]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+    const iTab = rows.length ? `<div class="tw"><table class="ct"><thead><tr><th>No</th><th>Uraian</th><th>Sat</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Capaian</th>${tuh}</tr></thead><tbody>${
+      rows.map(x=>`<tr class="${x.lack?"low":""}"><td class="n mh">${x.no}</td><td class="ur"><span class="mn">${x.no}. </span>${esc(x.uraian)}</td><td class="c" data-label="Satuan">${esc(x.sat)}</td><td class="num" data-label="Target">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.real}</td><td class="num" data-label="Kurang">${lkb(x.lack,{type:"item",x,res})}</td><td class="c pc" data-label="Capaian">${fp(x.cap)}</td>${res.tu[t.code].map(u=>`<td class="c" data-label="${esc(u)} (target ${x.kun[u]})">${x.per[u]===null?'<span class="mut">–</span>':x.per[u]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
       : '<span class="pill g">✔ Tidak ada item yang ditampilkan</span>';
     return `<details class="tsec" data-t="${t.code}"${kurOpen.has(t.code)?" open":""}><summary><span class="tn">${t.sec}. ${esc(t.name)}</span>
       <span class="pill ${lackT.length?"r":"g"}">${lackT.length} item kurang</span><span class="pill ${kLackSum?"y":"g"}">Kendaraan kurang ${kLackSum}</span><span class="pill">Capaian ${fp(pct(tr,tk))}</span>
@@ -595,7 +641,7 @@ function drawKur(){
   <div class="row" style="margin-bottom:12px"><span class="pill">Periode: ${esc(periodText(KUR))}</span>
     <span class="pill ${res.filled===res.total?"g":"y"}">Data terisi ${res.filled} dari ${res.total} kombinasi unit-team</span><span class="sp"></span>
     <button class="btn ok" id="btnKurExp">⬇ Export Excel</button></div>
-  <div class="note info">Kekurangan = Kontrak − Realisasi (kontrak alat adalah total semua unit). Klik tiap team untuk membuka data per unit, dan <b>klik angka kekurangan</b> untuk melihat detail unit beserta keterangannya.</div>
+  <div class="note info">Kekurangan = Target − Realisasi, dihitung per unit lalu dijumlahkan (target = jumlah tim × kebutuhan per tim/per orang). Klik tiap team untuk membuka data per unit, dan <b>klik angka kekurangan</b> untuk melihat detail unit beserta keterangannya.</div>
   <div class="kpis">
     <div class="kpi" style="border-left-color:var(--bad)"><div class="t">ITEM ALKER/APD KURANG</div><div class="v">${lackItems.length}</div><div class="s">dari ${items.length} item</div></div>
     <div class="kpi" style="border-left-color:var(--warn)"><div class="t">TOTAL VOLUME KURANG</div><div class="v">${totLack}</div><div class="s">terpenuhi ${fp(pct(totR,totK))}</div></div>
@@ -620,13 +666,13 @@ function closeModal(){ $("#modal").classList.add("hide"); }
 function showDetail(d){
   if (!d) return;
   if (d.type === "item"){
-    const x = d.x, res = d.res;
+    const x = d.x, us = d.res.tu[x.team.code];
     showModal(`${esc(x.uraian)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">${esc(x.team.name)}</div>`,
       `<div class="mst"><span class="pill">Target Total: ${x.kontrak} ${esc(x.sat)}</span><span class="pill g">Total Realisasi: ${x.real} ${esc(x.sat)}</span><span class="pill r">Kurang: ${x.lack} ${esc(x.sat)}</span></div>
-      <div class="tw"><table><thead><tr><th>Unit</th><th>Realisasi</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${res.units.map(u => {
-        const has = x.per[u] !== null;
-        return `<tr><td>${esc(u)}</td><td class="c">${has ? x.per[u] : '<span class="pill r">Belum ada data</span>'}</td><td class="c">${has && x.bln[u] ? MONTHS[x.bln[u]-1] : "–"}</td><td>${esc(x.ku[u]) || '<span class="mut">—</span>'}</td></tr>`; }).join("")}
-        <tr class="tot"><td>TOTAL REALISASI</td><td class="c">${x.real}</td><td colspan="2">Target Total: ${x.kontrak} ${esc(x.sat)} · Kurang: ${x.lack}</td></tr></tbody></table></div>`);
+      <div class="tw"><table><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${us.map(u => {
+        const has = x.per[u] !== null, lk = Math.max(0, x.kun[u] - (x.per[u] || 0));
+        return `<tr><td>${esc(u)}</td><td class="c">${x.kun[u]}</td><td class="c">${has ? x.per[u] : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:${lk?"var(--bad)":"var(--ok)"}">${lk}</b></td><td class="c">${has && x.bln[u] ? MONTHS[x.bln[u]-1] : "–"}</td><td>${esc(x.ku[u]) || '<span class="mut">—</span>'}</td></tr>`; }).join("")}
+        <tr class="tot"><td>TOTAL</td><td class="c">${x.kontrak}</td><td class="c">${x.real}</td><td class="c">${x.lack}</td><td colspan="2"></td></tr></tbody></table></div>`);
   } else {
     showModal(`${esc(d.title)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">${esc(d.sub)}</div>`,
       `<div class="mst"><span class="pill">Target Total: ${d.rows.reduce((a,c)=>a+c.kontrak,0)}</span><span class="pill g">Total Realisasi: ${d.rows.reduce((a,c)=>a+c.real,0)}</span><span class="pill r">Kurang: ${d.rows.reduce((a,c)=>a+c.lack,0)}</span></div>
