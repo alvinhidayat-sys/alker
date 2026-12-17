@@ -122,6 +122,30 @@ input[type=number]{-moz-appearance:textfield}
   .tw:has(table.ct){border:0;overflow:visible}
   .fmt th,.fmt td{font-size:12px;padding:5px 6px}
 }
+
+.miss{border-left:5px solid var(--bad)}
+.mrow{padding:8px 0;border-top:1px dashed var(--line)}.mrow:first-of-type{border-top:0}
+.mrow .chips{margin-top:6px}
+.tsec{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.tsec>summary{cursor:pointer;list-style:none;padding:13px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#f6f9fc}
+.tsec>summary::-webkit-details-marker{display:none}
+.tsec>summary::before{content:"▸";color:var(--pri);transition:.2s;font-size:16px}
+.tsec[open]>summary::before{transform:rotate(90deg)}
+.tsec[open]>summary{border-bottom:1px solid var(--line)}
+.tsec .tn{font-weight:700;font-size:15px;flex:1 1 220px}
+.tsec .tbody{padding:12px}
+.tsec h3{margin:12px 0 6px;font-size:13px;color:var(--pri-d)}.tsec h3:first-child{margin-top:0}
+.lkb{border:0;background:#fde8e8;color:var(--bad);font-weight:800;font-size:14px;min-width:42px;padding:6px 10px;border-radius:8px;cursor:pointer;text-decoration:underline;touch-action:manipulation}
+.lkb:hover{background:#f9cfcf}
+.ok0{color:var(--ok);font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(15,30,50,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal.hide{display:none}
+.mbox{background:#fff;border-radius:14px;width:100%;max-width:640px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.mhd{display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid var(--line)}
+.mhd b{flex:1;font-size:15px}.mhd button{border:0;background:#e7eef6;border-radius:8px;width:36px;height:36px;font-size:18px;cursor:pointer}
+#mBody{padding:14px 16px;overflow:auto}
+.mst{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+@media(max-width:760px){.modal{align-items:flex-end;padding:0}.mbox{border-radius:16px 16px 0 0;max-height:88vh}.tsec>summary{padding:12px}.tsec .tbody{padding:8px}}
 </style>
 </head>
 <body>
@@ -164,6 +188,7 @@ input[type=number]{-moz-appearance:textfield}
   <div id="kurBody"></div>
 </section>
 </main>
+<div id="modal" class="modal hide"><div class="mbox"><div class="mhd"><b id="mTitle"></b><button id="mClose" aria-label="Tutup">✕</button></div><div id="mBody"></div></div></div>
 <div id="toast"></div>
 <div id="ld">Memuat data…</div>
 
@@ -383,13 +408,13 @@ function compute(st){
   }
   for (const t of teams){
     res.items[t.code] = ITEMS[t.code].map(([no,ur,sat,k]) => {
-      const id = t.code+"-"+no; let real = 0; const per = {}, kets = [];
+      const id = t.code+"-"+no; let real = 0; const per = {}, kets = [], ku = {}, bln = {};
       for (const u of units){
         const p = pick(st.tahun, st.months, u, t.code), r = p?.map.get(id);
-        per[u] = p ? (r ? r.realisasi : 0) : null;
+        per[u] = p ? (r ? r.realisasi : 0) : null; ku[u] = r?.keterangan || ""; bln[u] = p?.bulan;
         if (r){ real += r.realisasi; if (r.keterangan) kets.push(u + ": " + r.keterangan); }
       }
-      return {id, no, uraian:ur, sat, kontrak:k, real, per, ket:kets.join("; ")};
+      return {id, no, uraian:ur, sat, kontrak:k, real, per, ku, bln, ket:kets.join("; ")};
     });
   }
   return res;
@@ -419,8 +444,18 @@ function drawMon(){
     <div class="note info">Jika memilih beberapa bulan, sistem memakai data <b>bulan terakhir</b> yang terisi pada tiap unit/team (bukan dijumlahkan). Kontrak alat = total kontrak seluruh unit; untuk persentase akurat pilih semua Unit.</div>
     <div class="kpis"><div class="kpi" style="border-left-color:var(--acc)"><div class="t">PENCAPAIAN RATA-RATA</div><div class="v">${fp(avg)}</div><div class="bar"><i style="width:${Math.min(100,avg*100)}%"></i></div></div>
       ${sm.map(x=>`<div class="kpi"><div class="t">${x.sec}. ${esc(x.name)}</div><div class="v">${fp(x.v)}</div><div class="bar"><i style="width:${Math.min(100,x.v*100)}%"></i></div></div>`).join("")}</div>
+    ${missingCard(res)}
     <div class="card"><div class="hint">↔ Geser tabel ke samping untuk melihat semua kolom</div>${renderFormat(res)}</div>`;
   $("#btnExp").onclick = () => exportFormat(res);
+}
+function missingCard(res){
+  const miss = res.teams.map(t => ({t, units:res.units.filter(u => !res.kend[u][t.code].has)})).filter(x => x.units.length);
+  if (!miss.length) return `<div class="card" style="border-left:5px solid var(--ok)"><b>✔ Semua unit dan team sudah memiliki data</b> pada periode terpilih.</div>`;
+  const tot = miss.reduce((a,x)=>a+x.units.length,0);
+  return `<div class="card miss"><h2>⚠️ Belum ada data sama sekali: ${tot} dari ${res.total} kombinasi unit-team</h2>
+    <div class="mut" style="margin-bottom:6px">Tidak ada isian pada bulan yang dicentang (${esc(periodText(res.st))}).</div>
+    ${miss.map(x => `<div class="mrow"><b>${esc(x.t.name)}</b> <span class="pill r">${x.units.length} dari ${res.units.length} unit belum ada data</span>
+      <div class="chips">${x.units.map(u=>`<span class="pill r">${esc(u)}</span>`).join("")}</div></div>`).join("")}</div>`;
 }
 function renderFormat(res){
   let h = `<div class="fmt"><div class="ttl" style="padding:4px 0">LAMPIRAN SARANA, PERALATAN DAN APD</div>
@@ -523,10 +558,14 @@ function kurData(res){
   for (const u of res.units) for (const t of res.teams){ const c = res.kend[u][t.code]; if (c.kontrak>0) kend.push({unit:u, team:t, ...c, lack:Math.max(0,c.kontrak-c.real)}); }
   return {items, kend};
 }
+let KURD = [];
+const kurOpen = new Set();
+function lkb(n, d){ if (!n) return '<span class="ok0">0</span>'; KURD.push(d); return `<button type="button" class="lkb" data-kd="${KURD.length-1}" title="Klik untuk detail per unit">${n}</button>`; }
 function drawKur(){
   const body = $("#kurBody"), res = compute(KUR);
   $("#kurSum").textContent = `${periodText(KUR)} · ${res.units.length} unit · ${res.teams.length} team`;
   if (!res.units.length || !res.teams.length || !KUR.months.size){ body.innerHTML = '<div class="card mut">Pilih minimal satu Bulan, Unit dan Team.</div>'; return; }
+  KURD = [];
   const {items, kend} = kurData(res);
   const lackItems = items.filter(x=>x.lack>0), lackKend = kend.filter(x=>x.lack>0);
   const totLack = lackItems.reduce((a,x)=>a+x.lack,0), totK = items.reduce((a,x)=>a+x.kontrak,0), totR = items.reduce((a,x)=>a+Math.min(x.real,x.kontrak),0);
@@ -534,28 +573,64 @@ function drawKur(){
   if (kurOpt.sort==="lack") list.sort((a,b)=>b.lack-a.lack); else if (kurOpt.sort==="cap") list.sort((a,b)=>a.cap-b.cap);
   const kendList = kurOpt.onlyLack ? lackKend : kend;
   const uh = res.units.map(u=>`<th>${esc(u)}</th>`).join("");
+  const secs = res.teams.map(t => {
+    const allT = items.filter(x=>x.team.code===t.code), lackT = allT.filter(x=>x.lack>0);
+    const rows = list.filter(x=>x.team.code===t.code);
+    const kT = kend.filter(x=>x.team.code===t.code), kLack = kT.filter(x=>x.lack>0), kRows = kurOpt.onlyLack ? kLack : kT;
+    const tk = allT.reduce((a,x)=>a+x.kontrak,0), tr = allT.reduce((a,x)=>a+Math.min(x.real,x.kontrak),0);
+    const kLackSum = kLack.reduce((a,x)=>a+x.lack,0);
+    const noData = res.units.filter(u=>!res.kend[u][t.code].has);
+    const kTab = kRows.length ? `<div class="tw"><table class="ct"><thead><tr><th>Unit</th><th>Kontrak</th><th>Realisasi</th><th>Kekurangan</th></tr></thead><tbody>${
+      kRows.map(x=>`<tr><td class="ur">${esc(x.unit)}</td><td class="num" data-label="Kontrak">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.has?x.real:"–"}</td><td class="num" data-label="Kekurangan">${lkb(x.lack,{type:"kend",title:`Kendaraan — ${x.unit}`,sub:t.name,rows:[x]})}</td></tr>`).join("")}</tbody></table></div>`
+      : '<span class="pill g">✔ Tidak ada kekurangan kendaraan</span>';
+    const iTab = rows.length ? `<div class="tw"><table class="ct"><thead><tr><th>No</th><th>Uraian</th><th>Sat</th><th>Kontrak</th><th>Realisasi</th><th>Kurang</th><th>Capaian</th>${uh}</tr></thead><tbody>${
+      rows.map(x=>`<tr class="${x.lack?"low":""}"><td class="n mh">${x.no}</td><td class="ur"><span class="mn">${x.no}. </span>${esc(x.uraian)}</td><td class="c" data-label="Satuan">${esc(x.sat)}</td><td class="num" data-label="Kontrak">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.real}</td><td class="num" data-label="Kurang">${lkb(x.lack,{type:"item",x,res})}</td><td class="c pc" data-label="Capaian">${fp(x.cap)}</td>${res.units.map(u=>`<td class="c" data-label="${esc(u)}">${x.per[u]===null?'<span class="mut">–</span>':x.per[u]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+      : '<span class="pill g">✔ Tidak ada item yang ditampilkan</span>';
+    return `<details class="tsec" data-t="${t.code}"${kurOpen.has(t.code)?" open":""}><summary><span class="tn">${t.sec}. ${esc(t.name)}</span>
+      <span class="pill ${lackT.length?"r":"g"}">${lackT.length} item kurang</span><span class="pill ${kLackSum?"y":"g"}">Kendaraan kurang ${kLackSum}</span><span class="pill">Capaian ${fp(pct(tr,tk))}</span>
+      ${noData.length?`<span class="pill r">Belum ada data: ${esc(noData.join(", "))}</span>`:""}</summary>
+      <div class="tbody"><h3>Kendaraan per unit</h3>${kTab}<h3>Peralatan Kerja &amp; APD per unit (${rows.length} item)</h3>${iTab}</div></details>`;
+  }).join("");
   body.innerHTML = `
   <div class="row" style="margin-bottom:12px"><span class="pill">Periode: ${esc(periodText(KUR))}</span>
     <span class="pill ${res.filled===res.total?"g":"y"}">Data terisi ${res.filled} dari ${res.total} kombinasi unit-team</span><span class="sp"></span>
     <button class="btn ok" id="btnKurExp">⬇ Export Excel</button></div>
-  <div class="note info">Kekurangan = Kontrak − Realisasi (seluruh unit terpilih; kontrak alat adalah total kontrak semua unit). Pilih semua Unit untuk gambaran kekurangan yang utuh. Kolom unit menunjukkan realisasi tiap unit (– = belum ada data).</div>
+  <div class="note info">Kekurangan = Kontrak − Realisasi (kontrak alat adalah total semua unit). Klik tiap team untuk membuka data per unit, dan <b>klik angka kekurangan</b> untuk melihat detail unit beserta keterangannya.</div>
   <div class="kpis">
     <div class="kpi" style="border-left-color:var(--bad)"><div class="t">ITEM ALKER/APD KURANG</div><div class="v">${lackItems.length}</div><div class="s">dari ${items.length} item</div></div>
-    <div class="kpi" style="border-left-color:var(--warn)"><div class="t">TOTAL VOLUME KURANG</div><div class="v">${totLack}</div><div class="s">kapasitas terpenuhi ${fp(pct(totR,totK))}</div></div>
+    <div class="kpi" style="border-left-color:var(--warn)"><div class="t">TOTAL VOLUME KURANG</div><div class="v">${totLack}</div><div class="s">terpenuhi ${fp(pct(totR,totK))}</div></div>
     <div class="kpi" style="border-left-color:var(--bad)"><div class="t">KENDARAAN KURANG</div><div class="v">${lackKend.reduce((a,x)=>a+x.lack,0)}</div><div class="s">${lackKend.length} dari ${kend.length} unit-team</div></div>
   </div>
   <div class="card"><div class="row">
     <label class="chip"><input type="checkbox" id="kOnly"${kurOpt.onlyLack?" checked":""}>Hanya yang kurang</label>
     <div style="min-width:200px"><select id="kSort"><option value="asli">Urutan asli</option><option value="lack"${kurOpt.sort==="lack"?" selected":""}>Kekurangan terbanyak</option><option value="cap"${kurOpt.sort==="cap"?" selected":""}>Capaian terendah</option></select></div>
-    <div style="flex:1;min-width:200px"><input type="text" id="kQ" placeholder="Cari uraian alat…" value="${esc(kurOpt.q)}"></div></div></div>
-  <div class="card"><h2>Kendaraan</h2>${kendList.length ? `<div class="tw"><table class="ct"><thead><tr><th>Unit</th><th>Team</th><th>Kontrak</th><th>Realisasi</th><th>Kekurangan</th><th>Keterangan</th></tr></thead><tbody>
-    ${kendList.map(x=>`<tr><td class="ur">${esc(x.unit)} <span class="mut" style="font-weight:500">— ${esc(x.team.name)}</span></td><td class="num" data-label="Kontrak">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.has?x.real:"–"}</td><td class="num" data-label="Kekurangan" style="color:${x.lack?"var(--bad)":"var(--ok)"};font-weight:700">${x.lack}</td><td class="kt" data-label="Keterangan">${esc(x.ket)}</td></tr>`).join("")}</tbody></table></div>` : '<span class="pill g">✔ Tidak ada kekurangan kendaraan</span>'}</div>
-  <div class="card"><h2>Peralatan Kerja &amp; APD (${list.length} item)</h2>${list.length ? `<div class="tw"><table class="ct"><thead><tr><th>Team</th><th>No</th><th>Uraian</th><th>Sat</th><th>Kontrak</th><th>Realisasi</th><th>Kurang</th><th>Capaian</th>${uh}<th>Keterangan</th></tr></thead><tbody>
-    ${list.map(x=>`<tr class="${x.lack?"low":""}"><td data-label="Team">${esc(x.team.short)}</td><td class="n mh">${x.no}</td><td class="ur"><span class="mn">${x.no}. </span>${esc(x.uraian)}</td><td class="c" data-label="Satuan">${esc(x.sat)}</td><td class="num" data-label="Kontrak">${x.kontrak}</td><td class="num" data-label="Realisasi">${x.real}</td><td class="num" data-label="Kurang" style="font-weight:700;color:${x.lack?"var(--bad)":"var(--ok)"}">${x.lack}</td><td class="c pc" data-label="Capaian">${fp(x.cap)}</td>${res.units.map(u=>`<td class="c" data-label="${esc(u)}">${x.per[u]===null?'<span class="mut">–</span>':x.per[u]}</td>`).join("")}<td class="kt" data-label="Keterangan">${esc(x.ket)}</td></tr>`).join("")}</tbody></table></div>` : '<span class="pill g">✔ Semua alat kerja &amp; APD terpenuhi</span>'}</div>`;
+    <div style="flex:1;min-width:200px"><input type="text" id="kQ" placeholder="Cari uraian alat…" value="${esc(kurOpt.q)}"></div>
+    <button class="btn sec" id="kOpenAll">Buka semua</button><button class="btn sec" id="kCloseAll">Tutup semua</button></div></div>
+  ${secs}`;
   $("#kOnly").onchange = e => { kurOpt.onlyLack = e.target.checked; drawKur(); };
   $("#kSort").onchange = e => { kurOpt.sort = e.target.value; drawKur(); };
   $("#kQ").oninput = e => { kurOpt.q = e.target.value; const p = e.target.selectionStart; drawKur(); const q=$("#kQ"); q.focus(); q.setSelectionRange(p,p); };
+  $("#kOpenAll").onclick = () => { res.teams.forEach(t=>kurOpen.add(t.code)); drawKur(); };
+  $("#kCloseAll").onclick = () => { kurOpen.clear(); drawKur(); };
   $("#btnKurExp").onclick = () => exportKur(res, list, kendList);
+}
+/* ---- pop up detail ---- */
+function showModal(title, html){ $("#mTitle").innerHTML = title; $("#mBody").innerHTML = html; $("#modal").classList.remove("hide"); }
+function closeModal(){ $("#modal").classList.add("hide"); }
+function showDetail(d){
+  if (!d) return;
+  if (d.type === "item"){
+    const x = d.x, res = d.res;
+    showModal(`${esc(x.uraian)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">${esc(x.team.name)}</div>`,
+      `<div class="mst"><span class="pill">Kontrak (semua unit): ${x.kontrak} ${esc(x.sat)}</span><span class="pill g">Realisasi: ${x.real}</span><span class="pill r">Kurang: ${x.lack}</span></div>
+      <div class="tw"><table><thead><tr><th>Unit</th><th>Realisasi</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${res.units.map(u => {
+        const has = x.per[u] !== null;
+        return `<tr><td>${esc(u)}</td><td class="c">${has ? x.per[u] : '<span class="pill r">Belum ada data</span>'}</td><td class="c">${has && x.bln[u] ? MONTHS[x.bln[u]-1] : "–"}</td><td>${esc(x.ku[u]) || '<span class="mut">—</span>'}</td></tr>`; }).join("")}</tbody></table></div>`);
+  } else {
+    showModal(`${esc(d.title)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">${esc(d.sub)}</div>`,
+      `<div class="tw"><table><thead><tr><th>Unit</th><th>Kontrak</th><th>Realisasi</th><th>Kurang</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${d.rows.map(c =>
+        `<tr><td>${esc(c.unit)}</td><td class="c">${c.kontrak}</td><td class="c">${c.has ? c.real : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:var(--bad)">${c.lack}</b></td><td class="c">${c.has && c.bulan ? MONTHS[c.bulan-1] : "–"}</td><td>${esc(c.ket) || '<span class="mut">—</span>'}</td></tr>`).join("")}</tbody></table></div>`);
+  }
 }
 async function exportKur(res, list, kendList){
   try{
@@ -583,6 +658,11 @@ async function exportKur(res, list, kendList){
 (async function(){
   $("#mode").textContent = "● Menghubungkan…";
   if (innerWidth > 760){ $("#monDet").open = true; $("#kurDet").open = true; }
+  $("#kurBody").addEventListener("click", e => { const b = e.target.closest("[data-kd]"); if (b) showDetail(KURD[+b.dataset.kd]); });
+  $("#kurBody").addEventListener("toggle", e => { const d = e.target; if (d.classList && d.classList.contains("tsec")) d.open ? kurOpen.add(d.dataset.t) : kurOpen.delete(d.dataset.t); }, true);
+  $("#mClose").onclick = closeModal;
+  $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
   initInputFilters();
   await loadDB();
   renderInput();
