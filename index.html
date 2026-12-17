@@ -622,14 +622,17 @@ function showDetail(d){
   if (d.type === "item"){
     const x = d.x, res = d.res;
     showModal(`${esc(x.uraian)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">${esc(x.team.name)}</div>`,
-      `<div class="mst"><span class="pill">Kontrak (semua unit): ${x.kontrak} ${esc(x.sat)}</span><span class="pill g">Realisasi: ${x.real}</span><span class="pill r">Kurang: ${x.lack}</span></div>
+      `<div class="mst"><span class="pill">Target Total: ${x.kontrak} ${esc(x.sat)}</span><span class="pill g">Total Realisasi: ${x.real} ${esc(x.sat)}</span><span class="pill r">Kurang: ${x.lack} ${esc(x.sat)}</span></div>
       <div class="tw"><table><thead><tr><th>Unit</th><th>Realisasi</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${res.units.map(u => {
         const has = x.per[u] !== null;
-        return `<tr><td>${esc(u)}</td><td class="c">${has ? x.per[u] : '<span class="pill r">Belum ada data</span>'}</td><td class="c">${has && x.bln[u] ? MONTHS[x.bln[u]-1] : "–"}</td><td>${esc(x.ku[u]) || '<span class="mut">—</span>'}</td></tr>`; }).join("")}</tbody></table></div>`);
+        return `<tr><td>${esc(u)}</td><td class="c">${has ? x.per[u] : '<span class="pill r">Belum ada data</span>'}</td><td class="c">${has && x.bln[u] ? MONTHS[x.bln[u]-1] : "–"}</td><td>${esc(x.ku[u]) || '<span class="mut">—</span>'}</td></tr>`; }).join("")}
+        <tr class="tot"><td>TOTAL REALISASI</td><td class="c">${x.real}</td><td colspan="2">Target Total: ${x.kontrak} ${esc(x.sat)} · Kurang: ${x.lack}</td></tr></tbody></table></div>`);
   } else {
     showModal(`${esc(d.title)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">${esc(d.sub)}</div>`,
-      `<div class="tw"><table><thead><tr><th>Unit</th><th>Kontrak</th><th>Realisasi</th><th>Kurang</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${d.rows.map(c =>
-        `<tr><td>${esc(c.unit)}</td><td class="c">${c.kontrak}</td><td class="c">${c.has ? c.real : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:var(--bad)">${c.lack}</b></td><td class="c">${c.has && c.bulan ? MONTHS[c.bulan-1] : "–"}</td><td>${esc(c.ket) || '<span class="mut">—</span>'}</td></tr>`).join("")}</tbody></table></div>`);
+      `<div class="mst"><span class="pill">Target Total: ${d.rows.reduce((a,c)=>a+c.kontrak,0)}</span><span class="pill g">Total Realisasi: ${d.rows.reduce((a,c)=>a+c.real,0)}</span><span class="pill r">Kurang: ${d.rows.reduce((a,c)=>a+c.lack,0)}</span></div>
+      <div class="tw"><table><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${d.rows.map(c =>
+        `<tr><td>${esc(c.unit)}</td><td class="c">${c.kontrak}</td><td class="c">${c.has ? c.real : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:var(--bad)">${c.lack}</b></td><td class="c">${c.has && c.bulan ? MONTHS[c.bulan-1] : "–"}</td><td>${esc(c.ket) || '<span class="mut">—</span>'}</td></tr>`).join("")}
+        ${d.rows.length>1?`<tr class="tot"><td>TOTAL</td><td class="c">${d.rows.reduce((a,c)=>a+c.kontrak,0)}</td><td class="c">${d.rows.reduce((a,c)=>a+c.real,0)}</td><td class="c">${d.rows.reduce((a,c)=>a+c.lack,0)}</td><td colspan="2"></td></tr>`:""}</tbody></table></div>`);
   }
 }
 async function exportKur(res, list, kendList){
