@@ -153,7 +153,7 @@ input[type=number]{-moz-appearance:textfield}
 td.rb{color:var(--bad)!important;font-weight:800;background:#fdecec}
 @media(max-width:760px){table.ct td.rb{background:none}}
 /* ===== header tabel statis ===== */
-.tw{overflow:auto;max-height:72vh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tw{overflow:auto;max-height:72vh;-webkit-overflow-scrolling:touch}
 .tw thead th{position:sticky;top:0;z-index:3;box-shadow:inset 0 -1px 0 rgba(255,255,255,.3),0 1px 0 var(--pri-d)}
 .mbox .tw{max-height:none}
 .mbox .tw thead th{position:static;box-shadow:none}
@@ -177,6 +177,25 @@ tr.chg td{background:#fff8dc}
   table.ct tr.step.done{border-left:4px solid var(--ok)}
 }
 .card.step.locked{opacity:.45}
+.frow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.dd{position:relative;min-width:230px}
+.ddb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;cursor:pointer;color:var(--txt);text-align:left;min-height:40px}
+.ddb:hover{border-color:var(--pri)}.ddb i{font-style:normal;color:var(--mut)}
+.ddp{position:absolute;z-index:40;top:calc(100% + 4px);left:0;min-width:100%;max-height:320px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,40,70,.18);padding:8px}
+.ddh{display:flex;gap:14px;padding:2px 6px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.ddh a{font-size:12.5px;color:var(--pri);cursor:pointer;text-decoration:underline}
+.ddi{display:flex;align-items:center;gap:9px;padding:8px 8px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.ddi:hover{background:#eef4fa}.ddi input{accent-color:var(--pri);margin:0;width:16px;height:16px}
+@media(max-width:760px){.frow{flex-direction:column;gap:0}.frow>.fg,.dd{width:100%}.ddb{min-height:44px;font-size:16px}.ddi{padding:11px 8px}}
+.dd.wide{min-width:270px}
+.ddp .ddsec{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;padding:8px 8px 2px}
+.dug{border-top:1px dashed var(--line);margin-top:2px;padding-top:2px}
+.dug .uh{font-weight:700}
+.dut{margin-left:22px;border-left:2px solid #dce6f0;padding-left:6px}
+.ddp:has(.dug){min-width:300px;max-height:380px}
+.ddo{display:block}
+.ddi span small{font-size:11.5px}
+.ddi{white-space:normal}
 </style>
 </head>
 <body>
@@ -478,42 +497,73 @@ async function saveInput(){
 }
 
 /* ===================== KOMPONEN FILTER (MONITORING) ===================== */
-function allPairs(){ const s = new Set(); UNITS.forEach(u => availTeams(u).forEach(tm => s.add(u+"|"+tm.code))); return s; }
-function newFilterState(){ return {tahun: YEARS.includes(now.getFullYear()) ? now.getFullYear() : YEARS[0], months:new Set(MONTHS.map((_,i)=>i+1)), pairs:allPairs()}; }
+const teamsAvailFor = units => TEAMS.filter(tm => [...units].some(u => teamCount(tm.code,u) > 0)).map(tm => tm.code);
+function newFilterState(){
+  const m = now.getMonth() + 1;
+  return {tahun: YEARS.includes(now.getFullYear()) ? now.getFullYear() : YEARS[0], month:m, months:new Set([m]),
+    units:new Set(UNITS), teams:new Set(TEAMS.map(x=>x.code)), prevAvail:new Set(TEAMS.map(x=>x.code)), kond:new Set(["Baik","Rusak Ringan","Rusak Berat","Belum Ada"])};
+}
 const MON = newFilterState(), KUR = newFilterState();
+MON.showKond = true;
+const KOND_F = ["Baik","Rusak Ringan","Rusak Berat","Belum Ada"];
+function ddLabel(st,k){
+  if (k === "units"){ const n = st.units.size; return n === UNITS.length ? "Semua unit" : n === 0 ? "Pilih unit" : n <= 2 ? UNITS.filter(u=>st.units.has(u)).join(", ") : `${n} unit dipilih`; }
+  if (k === "teams"){
+    const av = teamsAvailFor(st.units); if (!av.length) return "Pilih unit dahulu";
+    const sel = av.filter(c => st.teams.has(c)); return sel.length === av.length ? "Semua team" : sel.length === 0 ? "Pilih team" : sel.length === 1 ? teamBy(sel[0]).name : `${sel.length} team dipilih`;
+  }
+  const n = st.kond.size; return n === KOND_F.length ? "Semua kondisi" : n === 0 ? "Pilih kondisi" : n <= 2 ? [...st.kond].join(", ") : `${n} kondisi dipilih`;
+}
+function ddShell(k,title,label,inner){
+  return `<div class="fg"><div class="hd"><b>${title}</b></div><div class="dd" data-dd="${k}"><button type="button" class="ddb"><span>${esc(label)}</span><i>▾</i></button>
+    <div class="ddp hide"><div class="ddh"><a data-all="${k}">Pilih semua</a><a data-none="${k}">Hapus</a></div><div class="ddo">${inner}</div></div></div></div>`;
+}
+const chkOpts = (st,k,opts) => opts.map(([v,tx,sub]) => `<label class="ddi"><input type="checkbox" data-k="${k}" value="${esc(v)}"${st[k].has(v)?" checked":""}><span>${esc(tx)}${sub?`<small class="mut"> — ${esc(sub)}</small>`:""}</span></label>`).join("");
+// Team: hanya team yang tersedia di unit terpilih; keterangan menunjukkan unit pemiliknya
+function teamOpts(st){
+  const av = teamsAvailFor(st.units);
+  if (!av.length) return '<div class="mut" style="padding:8px">Pilih minimal satu unit.</div>';
+  return chkOpts(st,"teams",av.map(c => { const us = UNITS.filter(u => st.units.has(u) && teamCount(c,u) > 0); return [c, teamBy(c).name, us.map(u => u + (teamCount(c,u)>1?` (${teamCount(c,u)} tim)`:"")).join(", ")]; }));
+}
+function closeDD(){ document.querySelectorAll(".ddp").forEach(p => p.classList.add("hide")); }
+document.addEventListener("click", e => { if (!e.target.closest(".dd")) closeDD(); });
 function buildFilter(el, st, cb){
-  const monthsHtml = `<div class="fg"><div class="hd"><b>Bulan</b><a data-all="months">Pilih semua</a><a data-none="months">Hapus</a></div>
-    <div class="chips">${MONTHS.map((m,i)=>`<label class="chip"><input type="checkbox" data-k="months" value="${i+1}"${st.months.has(i+1)?" checked":""}>${m}</label>`).join("")}</div></div>`;
-  const quick = TEAMS.map(t => {
-    const ps = UNITS.filter(u=>teamCount(t.code,u)).map(u=>u+"|"+t.code), n = ps.filter(p=>st.pairs.has(p)).length;
-    return `<label class="chip"><input type="checkbox" data-q="${t.code}"${n===ps.length?" checked":""}>Semua ${esc(t.name)}</label>`;
-  }).join("");
-  const tree = UNITS.map(u => {
-    const av = availTeams(u), n = av.filter(t=>st.pairs.has(u+"|"+t.code)).length;
-    return `<div class="ub"><label class="chip uh"><input type="checkbox" data-u="${u}"${n===av.length?" checked":""}>${esc(u)}</label>
-      <div class="chips">${av.map(t=>`<label class="chip"><input type="checkbox" data-p="${esc(u)}|${t.code}"${st.pairs.has(u+"|"+t.code)?" checked":""}>${esc(t.name)}${teamCount(t.code,u)>1?` <span class="mut">(${teamCount(t.code,u)} tim)</span>`:""}</label>`).join("")}</div></div>`;
-  }).join("");
-  el.innerHTML = `<div class="fg" style="max-width:220px"><div class="hd"><b>Tahun</b></div><select data-k="tahun">${YEARS.map(y=>`<option${y===st.tahun?" selected":""}>${y}</option>`).join("")}</select></div>`
-    + monthsHtml
-    + `<div class="fg"><div class="hd"><b>Unit &amp; Team Har</b><a data-all="pairs">Pilih semua</a><a data-none="pairs">Hapus</a></div>
-       <div class="chips" style="margin-bottom:6px">${quick}</div><div class="tree">${tree}</div></div>`;
-  el.querySelectorAll("input[data-u]").forEach(i => { const u = i.dataset.u, av = availTeams(u), n = av.filter(t=>st.pairs.has(u+"|"+t.code)).length; i.indeterminate = n > 0 && n < av.length; });
-  const redraw = () => { buildFilter(el, st, cb); cb(); };
+  el.innerHTML = `<div class="frow">
+    <div class="fg" style="min-width:150px"><div class="hd"><b>Tahun</b></div><select data-k="tahun">${YEARS.map(y=>`<option${y===st.tahun?" selected":""}>${y}</option>`).join("")}</select></div>
+    <div class="fg" style="min-width:170px"><div class="hd"><b>Bulan</b></div><select data-k="month">${MONTHS.map((m,i)=>`<option value="${i+1}"${i+1===st.month?" selected":""}>${m}</option>`).join("")}</select></div>
+    ${st.showKond ? ddShell("kond","Kondisi",ddLabel(st,"kond"),chkOpts(st,"kond",KOND_F.map(k=>[k,k]))) : ""}
+    ${ddShell("units","Unit",ddLabel(st,"units"),chkOpts(st,"units",UNITS.map(u=>[u,u])))}
+    ${ddShell("teams","Team Har",ddLabel(st,"teams"),teamOpts(st))}</div>`;
+  const label = k => el.querySelector(`.dd[data-dd="${k}"] .ddb span`).textContent = ddLabel(st,k);
+  const syncAll = () => {
+    ["kond","units"].forEach(k => { if (st[k] && el.querySelector(`.dd[data-dd="${k}"]`)){ el.querySelectorAll(`input[data-k="${k}"]`).forEach(i => i.checked = st[k].has(i.value)); label(k); } });
+    el.querySelector('.dd[data-dd="teams"] .ddo').innerHTML = teamOpts(st); label("teams");
+  };
+  // saat Unit berubah: team yang tidak tersedia dilepas, team yang baru tersedia otomatis dicentang
+  const unitsChanged = () => {
+    const av = new Set(teamsAvailFor(st.units));
+    st.teams = new Set([...st.teams].filter(c => av.has(c)));
+    av.forEach(c => { if (!st.prevAvail.has(c)) st.teams.add(c); });
+    st.prevAvail = av; syncAll();
+  };
   el.onchange = e => {
     const t = e.target, d = t.dataset;
     if (d.k === "tahun"){ st.tahun = +t.value; return cb(); }
-    if (d.k === "months"){ const v = +t.value; t.checked ? st.months.add(v) : st.months.delete(v); return cb(); }
-    if (d.p){ t.checked ? st.pairs.add(d.p) : st.pairs.delete(d.p); }
-    else if (d.u){ availTeams(d.u).forEach(tm => t.checked ? st.pairs.add(d.u+"|"+tm.code) : st.pairs.delete(d.u+"|"+tm.code)); }
-    else if (d.q){ UNITS.filter(u=>teamCount(d.q,u)).forEach(u => t.checked ? st.pairs.add(u+"|"+d.q) : st.pairs.delete(u+"|"+d.q)); }
-    redraw();
+    if (d.k === "month"){ st.month = +t.value; st.months = new Set([st.month]); return cb(); }
+    if (!d.k) return;
+    t.checked ? st[d.k].add(t.value) : st[d.k].delete(t.value);
+    if (d.k === "units") unitsChanged(); else label(d.k);
+    cb();
   };
   el.onclick = e => {
+    const bt = e.target.closest(".ddb");
+    if (bt){ const p = bt.nextElementSibling, wasHidden = p.classList.contains("hide"); closeDD(); p.classList.toggle("hide", !wasHidden); return; }
     const a = e.target.closest("a"); if (!a) return;
-    const k = a.dataset.all || a.dataset.none;
-    if (k === "months"){ a.dataset.all ? MONTHS.forEach((_,i)=>st.months.add(i+1)) : st.months.clear(); }
-    else { st.pairs = a.dataset.all ? allPairs() : new Set(); }
-    redraw();
+    const k = a.dataset.all || a.dataset.none, all = a.dataset.all;
+    if (k === "kond") st.kond = new Set(all ? KOND_F : []);
+    else if (k === "units"){ st.units = new Set(all ? UNITS : []); unitsChanged(); return cb(); }
+    else if (k === "teams") st.teams = new Set(all ? teamsAvailFor(st.units) : []);
+    syncAll(); cb();
   };
 }
 function periodText(st){
@@ -569,33 +619,37 @@ function pick(tahun, months, unit, team){
 }
 function compute(st){
   const pairs = [];
-  for (const u of UNITS) for (const t of TEAMS) if (st.pairs.has(u+"|"+t.code) && teamCount(t.code,u)) pairs.push([u,t.code]);
+  for (const u of UNITS) for (const t of TEAMS) if (st.units.has(u) && st.teams.has(t.code) && teamCount(t.code,u)) pairs.push([u,t.code]);
   const units = UNITS.filter(u => pairs.some(p=>p[0]===u)), teams = TEAMS.filter(t => pairs.some(p=>p[1]===t.code));
   const tu = {}; teams.forEach(t => tu[t.code] = pairs.filter(p=>p[1]===t.code).map(p=>p[0]));
-  const res = {units, teams, tu, pairs, st, kend:{}, items:{}, filled:0, total:pairs.length};
+  const fil = !!(st.kond && st.kond.size < 4);
+  const res = {units, teams, tu, pairs, st, fil, kend:{}, items:{}, filled:0, total:pairs.length};
   for (const [u,c] of pairs){
     (res.kend[u] = res.kend[u] || {});
     const p = pick(st.tahun, st.months, u, c), r = p?.map.get("KEND");
     if (p) res.filled++;
-    res.kend[u][c] = {kontrak:KEND[u][c], real:r ? r.realisasi : 0, ket:r?.keterangan || "", kond:r?.kondisi || "", has:!!p, bulan:p?.bulan};
+    const okk = !fil || !!(r && st.kond.has(r.kondisi));
+    res.kend[u][c] = {kontrak:KEND[u][c], real:okk && r ? r.realisasi : 0, ket:r?.keterangan || "", kond:r?.kondisi || "", has:!!p, bulan:p?.bulan, skip:!okk};
   }
   for (const t of teams){
     res.items[t.code] = ITEMS[t.code].map(([no,ur,sat,k]) => {
-      const id = t.code+"-"+no; let real = 0, kon = 0, lack = 0, met = 0; const per = {}, ku = {}, bln = {}, kun = {}, kd = {}, kets = [], kts = [];
+      const id = t.code+"-"+no; let real = 0, kon = 0, lack = 0, met = 0, match = 0; const per = {}, ku = {}, bln = {}, kun = {}, kd = {}, kets = [], kts = [];
       units.forEach(u => { per[u] = null; kun[u] = null; ku[u] = ""; kd[u] = ""; });
       for (const u of tu[t.code]){
         const kk = unitKontrak(t.code,k,u), p = pick(st.tahun, st.months, u, t.code), r = p?.map.get(id);
-        kun[u] = kk; kon += kk; per[u] = p ? (r ? r.realisasi : 0) : null; ku[u] = r?.keterangan || ""; kd[u] = r?.kondisi || ""; bln[u] = p?.bulan;
+        if (fil && !(r && st.kond.has(r.kondisi))) continue;
+        match++; kun[u] = kk; kon += kk; per[u] = p ? (r ? r.realisasi : 0) : null; ku[u] = r?.keterangan || ""; kd[u] = r?.kondisi || ""; bln[u] = p?.bulan;
         const ru = per[u] || 0; real += ru; lack += Math.max(0, kk - ru); met += Math.min(ru, kk);
         if (r && r.keterangan) kets.push(u + ": " + r.keterangan);
         if (r && r.kondisi && r.kondisi !== "Baik") kts.push(u + ": " + r.kondisi);
       }
-      return {id, no, uraian:ur, sat, kontrak:kon, real, lack, met, per, kun, ku, kd, bln, ket:kets.join("; "), kondTxt:kts.join("; ")};
+      return {id, no, uraian:ur, sat, kontrak:kon, real, lack, met, per, kun, ku, kd, bln, match, ket:kets.join("; "), kondTxt:kts.join("; ")};
     });
   }
+  if (fil) for (const c in res.items) res.items[c] = res.items[c].filter(x => x.match > 0);
   return res;
 }
-function kendSum(res, tc){ let k=0, r=0; for (const u of (res.tu[tc]||[])){ const c = res.kend[u][tc]; k += c.kontrak; r += c.real; } return {k, r}; }
+function kendSum(res, tc){ let k=0, r=0; for (const u of (res.tu[tc]||[])){ const c = res.kend[u][tc]; if (c.skip) continue; k += c.kontrak; r += c.real; } return {k, r}; }
 function itemSum(res, tc){ let k=0, r=0; for (const x of res.items[tc]){ k += x.kontrak; r += x.real; } return {k, r}; }
 function summary(res){
   const out = []; let kk=0, kr=0;
@@ -611,13 +665,13 @@ function renderMon(){ if (!$("#monFilter").children.length) buildFilter($("#monF
 function drawMon(){
   const res = compute(MON), body = $("#monBody");
   $("#monSum").textContent = `${periodText(MON)} · ${res.units.length} unit · ${res.teams.length} team`;
-  if (!res.units.length || !res.teams.length || !MON.months.size){ body.innerHTML = '<div class="card mut">Pilih minimal satu Bulan, Unit dan Team.</div>'; return; }
+  if (!res.units.length || !res.teams.length || !MON.months.size || !MON.kond.size){ body.innerHTML = '<div class="card mut">Pilih minimal satu Kondisi, Unit dan Team.</div>'; return; }
   const sm = summary(res), avg = sm.reduce((a,x)=>a+x.v,0) / sm.length;
   body.innerHTML = `
-    <div class="row" style="margin-bottom:12px"><span class="pill">Periode: ${esc(periodText(MON))}</span><span class="pill">${res.units.length} unit · ${res.teams.length} team</span>
+    <div class="row" style="margin-bottom:12px"><span class="pill">Periode: ${esc(periodText(MON))}</span><span class="pill">${res.units.length} unit · ${res.teams.length} team</span>${res.fil?`<span class="pill y">Filter kondisi: ${esc([...MON.kond].join(", "))}</span>`:""}
       <span class="pill ${res.filled===res.total?"g":"y"}">Data terisi ${res.filled} dari ${res.total} kombinasi unit-team</span><span class="sp"></span>
       <button class="btn ok" id="btnExp">⬇ Export Excel</button></div>
-    <div class="note info">Jika memilih beberapa bulan, sistem memakai data <b>bulan terakhir</b> yang terisi pada tiap unit/team (bukan dijumlahkan). Kontrak alat = total kontrak seluruh unit; untuk persentase akurat pilih semua Unit.</div>
+    <div class="note info">Data yang ditampilkan adalah isian pada bulan terpilih. Target dihitung per unit (jumlah tim × kebutuhan). Filter Kondisi: bila tidak semua kondisi dicentang, hanya data dengan kondisi terpilih yang dihitung dan ditampilkan.</div>
     <div class="kpis"><div class="kpi" style="border-left-color:var(--acc)"><div class="t">PENCAPAIAN RATA-RATA</div><div class="v">${fp(avg)}</div><div class="bar"><i style="width:${Math.min(100,avg*100)}%"></i></div></div>
       ${sm.map(x=>`<div class="kpi"><div class="t">${x.sec}. ${esc(x.name)}</div><div class="v">${fp(x.v)}</div><div class="bar"><i style="width:${Math.min(100,x.v*100)}%"></i></div></div>`).join("")}</div>
     ${missingCard(res)}
@@ -636,11 +690,11 @@ function missingCard(res){
 }
 function renderFormat(res){
   let h = `<div class="fmt"><div class="ttl" style="padding:4px 0">LAMPIRAN SARANA, PERALATAN DAN APD</div>
-    <div class="mut" style="text-align:center;margin-bottom:6px">${esc(periodText(res.st))} | Unit: ${res.units.length===UNITS.length?"Semua":esc(res.units.join(", "))} | Team: ${res.teams.length===3?"Semua":esc(res.teams.map(t=>t.name).join(", "))}</div>`;
+    <div class="mut" style="text-align:center;margin-bottom:6px">${esc(periodText(res.st))} | Unit: ${res.units.length===UNITS.length?"Semua":esc(res.units.join(", "))} | Team: ${res.teams.length===3?"Semua":esc(res.teams.map(t=>t.name).join(", "))}${res.fil?` | Kondisi: ${esc([...res.st.kond].join(", "))}`:""}</div>`;
   h += `<div class="sect">A. Kendaraan</div>`;
   const kt = (lbl, f, isReal) => {
     let s = `<div class="tw" style="margin-bottom:10px"><table><thead><tr><th rowspan="2" style="width:46px">NO</th><th rowspan="2">Lokasi</th><th colspan="3">${lbl}</th></tr><tr>${TEAMS.map(t=>`<th>${t.short}</th>`).join("")}</tr></thead><tbody>`;
-    res.units.forEach((u,i) => { s += `<tr><td class="n">${i+1}</td><td>${esc(u)}</td>${TEAMS.map(t => res.kend[u]?.[t.code] ? `<td class="c">${f(res.kend[u][t.code])}</td>` : '<td class="c mut">-</td>').join("")}</tr>`; });
+    res.units.forEach((u,i) => { s += `<tr><td class="n">${i+1}</td><td>${esc(u)}</td>${TEAMS.map(t => res.kend[u]?.[t.code] && !res.kend[u][t.code].skip ? `<td class="c">${f(res.kend[u][t.code])}</td>` : '<td class="c mut">-</td>').join("")}</tr>`; });
     s += `<tr class="tot"><td colspan="2" class="c">JUMLAH</td>${TEAMS.map(t => res.teams.includes(t) ? `<td class="c">${isReal ? kendSum(res,t.code).r : kendSum(res,t.code).k}</td>` : '<td class="c">-</td>').join("")}</tr>`;
     if (isReal) s += `<tr class="tot"><td colspan="2" class="c">PERSENTASE</td>${TEAMS.map(t => { if (!res.teams.includes(t)) return '<td class="c">-</td>'; const x = kendSum(res,t.code); return `<td class="c">${fp(pct(x.r,x.k))}</td>`; }).join("")}</tr>`;
     return s + "</tbody></table></div>";
@@ -686,7 +740,7 @@ async function exportFormat(res){
     const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Format Export", {views:[{showGridLines:false}], pageSetup:{orientation:"portrait", fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:9}});
     ws.columns = [{width:2},{width:6},{width:54},{width:18},{width:18},{width:18},{width:42}];
     mbox(ws,1,2,1,7,"LAMPIRAN SARANA, PERALATAN DAN APD",{border:false,bold:true,size:14});
-    mbox(ws,2,2,2,7,`${periodText(res.st)} | Unit: ${res.units.length===UNITS.length?"Semua":res.units.join(", ")} | Team: ${res.teams.length===3?"Semua":res.teams.map(t=>t.name).join(", ")}`,{border:false});
+    mbox(ws,2,2,2,7,`${periodText(res.st)} | Unit: ${res.units.length===UNITS.length?"Semua":res.units.join(", ")} | Team: ${res.teams.length===3?"Semua":res.teams.map(t=>t.name).join(", ")}${res.fil?` | Kondisi: ${[...res.st.kond].join(", ")}`:""}`,{border:false});
     let r = 4; mbox(ws,r,2,r,3,"A. Kendaraan",{border:false,left:true,bold:true}); r++;
     const ref = {};
     for (const isReal of [false,true]){
@@ -695,7 +749,7 @@ async function exportFormat(res){
       TEAMS.forEach((t,i) => mbox(ws,r+1,4+i,r+1,4+i,t.short,{head:true})); r += 2;
       const first = r;
       res.units.forEach((u,i) => { mbox(ws,r,2,r,2,i+1); mbox(ws,r,3,r,3,u,{left:true});
-        TEAMS.forEach((t,j) => { const c = res.kend[u]?.[t.code]; mbox(ws,r,4+j,r,4+j, c ? (isReal ? c.real : c.kontrak) : "-"); }); r++; });
+        TEAMS.forEach((t,j) => { const c = res.kend[u]?.[t.code]; mbox(ws,r,4+j,r,4+j, c && !c.skip ? (isReal ? c.real : c.kontrak) : "-"); }); r++; });
       mbox(ws,r,2,r,3,"JUMLAH",{tot:true});
       TEAMS.forEach((t,j) => { const L = String.fromCharCode(68+j); mbox(ws,r,4+j,r,4+j, res.teams.includes(t) ? {formula:`SUM(${L}${first}:${L}${r-1})`} : "-", {tot:true}); });
       ref[isReal?"real":"kon"] = r; r += 2;
@@ -753,7 +807,7 @@ function lkb(n, d){ if (!n) return '<span class="ok0">0</span>'; KURD.push(d); r
 function drawKur(){
   const body = $("#kurBody"), res = compute(KUR);
   $("#kurSum").textContent = `${periodText(KUR)} · ${res.units.length} unit · ${res.teams.length} team`;
-  if (!res.units.length || !res.teams.length || !KUR.months.size){ body.innerHTML = '<div class="card mut">Pilih minimal satu Bulan, Unit dan Team.</div>'; return; }
+  if (!res.units.length || !res.teams.length || !KUR.months.size){ body.innerHTML = '<div class="card mut">Pilih minimal satu Unit dan Team.</div>'; return; }
   KURD = [];
   const {items, kend} = kurData(res);
   const lackItems = items.filter(x=>x.lack>0), lackKend = kend.filter(x=>x.lack>0);
