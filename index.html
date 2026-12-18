@@ -152,6 +152,31 @@ input[type=number]{-moz-appearance:textfield}
 @media(max-width:760px){.ub{flex-direction:column;gap:6px}.ub .uh{min-width:0}}
 td.rb{color:var(--bad)!important;font-weight:800;background:#fdecec}
 @media(max-width:760px){table.ct td.rb{background:none}}
+/* ===== header tabel statis ===== */
+.tw{overflow:auto;max-height:72vh;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tw thead th{position:sticky;top:0;z-index:3;box-shadow:inset 0 -1px 0 rgba(255,255,255,.3),0 1px 0 var(--pri-d)}
+.mbox .tw{max-height:none}
+.mbox .tw thead th{position:static;box-shadow:none}
+@media(max-width:760px){.tw{max-height:68vh}.tw:has(table.ct){max-height:none}}
+.eye{border:0;background:#e3effa;color:var(--pri-d);border-radius:8px;width:38px;height:34px;font-size:18px;cursor:pointer;touch-action:manipulation}
+.eye:hover{background:#cfe3f6}
+.spec{background:#f6f9fc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13.5px}
+.spec b{display:block;font-size:12px;color:var(--mut);margin-top:6px;text-transform:uppercase;letter-spacing:.4px}.spec b:first-child{margin-top:0}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:6px;min-height:40px}
+.ph a{display:block;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#f6f9fc}
+.ph img{width:100%;height:110px;object-fit:cover;display:block}
+.in-kond{min-width:140px}
+.step.locked{opacity:.45}
+.step.locked select,.step.locked input{cursor:not-allowed;background:#f1f4f8}
+.step.done td.ur::after{content:" ✔";color:var(--ok)}
+tr.chg td{background:#fff8dc}
+.lgc{font-size:11px;color:#8a5a00;margin-top:3px}
+@media(max-width:760px){
+  table.ct td .in-kond{width:auto;max-width:62%;min-width:0}
+  table.ct tr.chg{border-left:4px solid var(--warn)}table.ct tr.chg td{background:none}
+  table.ct tr.step.done{border-left:4px solid var(--ok)}
+}
+.card.step.locked{opacity:.45}
 </style>
 </head>
 <body>
@@ -230,6 +255,8 @@ function unitKontrak(code,total,u){ return itemMult(code,total) * teamCount(code
 const KEND = {}; // kontrak kendaraan: 1 kendaraan per tim
 UNITS.forEach(u => { KEND[u] = {}; TEAMS.forEach(t => KEND[u][t.code] = teamCount(t.code,u)); });
 const YEARS = [2025,2026,2027,2028,2029,2030];
+// Katalog item: [harga min, harga max (Rp/satuan), basis w=hasil telusur marketplace p=perkiraan pasar, standar acuan, standar pekerjaan, kata kunci foto (EN), kata kunci Google Gambar]
+const CAT = {"tangga lipat (setara kisbrow) teleskopik 9m": [4000000, 5500000, "w", "EN 131 / ANSI A14 (tangga portabel), beban kerja min. 150 kg", "Dekat instalasi bertegangan gunakan tangga fiberglass (non-konduktif); aluminium menghantarkan listrik. Pastikan kunci sambungan teleskopik terpasang penuh.", "telescopic aluminium extension ladder", "tangga teleskopik aluminium 9 meter"], "hp 8/128gb, dual sim setara xiaomiredmi note 11 pro": [2800000, 4000000, "p", "RAM 8 GB / ROM 128 GB, dual SIM, kamera ≥ 50 MP", "Dipakai untuk dokumentasi foto eviden pekerjaan, komunikasi, dan akses aplikasi form ini.", "Redmi Note 11 Pro smartphone", "Xiaomi Redmi Note 11 Pro 8/128"], "alat pangkas / parang": [75000, 250000, "p", "Baja karbon, gagang anti-slip", "Pembersihan area/ROW di sekitar RTU, keypoint, dan menara repeater; gunakan sarung tangan dan sepatu safety.", "machete", "parang pangkas baja karbon"], "rambu k3 + safety cone": [300000, 800000, "p", "ISO 7010 (simbol keselamatan); cone reflektif tinggi ≥ 70 cm", "Pengamanan area kerja di jalan/lokasi gardu sebelum pekerjaan dimulai.", "traffic cone safety sign", "rambu K3 dan safety cone reflektif 70 cm"], "sarung tangan 20 kv": [860000, 1500000, "w", "IEC 60903 / ASTM D120 — Class 3 (maks. 26,5 kV AC) disarankan untuk sistem 20 kV; Class 2 hanya sampai 17 kV", "Wajib untuk pekerjaan pada/dekat instalasi 20 kV. Lakukan cek tiup (air test) sebelum dipakai, pakai bersama pelindung kulit, dan uji ulang berkala.", "insulating rubber gloves lineman", "sarung tangan isolasi listrik 20kV class 3 IEC 60903"], "switch hub": [250000, 800000, "p", "IEEE 802.3 Ethernet, 8 port (industrial DIN-rail bila dipasang di dalam panel RTU)", "Perangkat jaringan untuk koneksi laptop/IED/RTU saat konfigurasi dan pengujian.", "network switch ethernet 8 port", "switch hub 8 port gigabit"], "lisensi radio + kabel data": [500000, 3000000, "p", "Lisensi software programming sesuai merk radio + kabel data", "Pemrograman frekuensi radio harus sesuai izin stasiun radio (ISR) yang berlaku.", "radio programming cable", "kabel data programming radio"], "vacum cleaner kecil (portable)": [300000, 900000, "p", "Portable, daya hisap ≥ 100 W; disarankan antistatik/ESD-safe", "Pembersihan debu panel RTU/telekomunikasi; hindari tiup udara bertekanan ke dalam panel.", "portable handheld vacuum cleaner", "vacuum cleaner portable mini"], "tang ampere": [600000, 3500000, "p", "IEC 61010-1 / 61010-2-032, CAT III 600 V; True RMS disarankan", "Pengukuran arus beban tanpa memutus rangkaian; pilih kategori CAT sesuai lokasi pengukuran.", "clamp meter", "tang ampere digital true rms"], "moxa serial (usb to serial)": [1200000, 2200000, "p", "USB to serial RS-232/422/485, setara Moxa UPort 1150", "Koneksi laptop ke port serial RTU/IED/radio saat konfigurasi.", "USB to serial RS-232 adapter", "Moxa UPort 1150 USB to serial"], "kunci inggris 8\"": [60000, 250000, "p", "Chrome-vanadium 8 inci; versi berisolasi 1000 V (IEC 60900) untuk area bertegangan", "Pekerjaan mekanik umum di panel dan tiang.", "adjustable wrench", "kunci inggris 8 inch"], "tang kombinasi": [80000, 450000, "p", "IEC 60900 / VDE 1000 V bila dipakai pada instalasi bertegangan", "Pekerjaan kelistrikan umum; gunakan versi berisolasi di panel hidup.", "combination pliers insulated", "tang kombinasi isolasi 1000V"], "tang potong": [70000, 450000, "p", "IEC 60900 / VDE 1000 V bila dipakai pada instalasi bertegangan", "Memotong kabel/kawat di panel dan terminal.", "diagonal cutting pliers", "tang potong isolasi 1000V"], "handy talkie": [800000, 3500000, "p", "Band VHF/UHF sesuai izin stasiun radio (ISR); IP54 ke atas disarankan", "Komunikasi tim lapangan dengan Command Center/dispatcher.", "handheld two-way radio", "handy talkie VHF UHF"], "tang lancip": [60000, 400000, "p", "IEC 60900 / VDE 1000 V bila dipakai pada instalasi bertegangan", "Pekerjaan presisi pada terminal dan kabel kecil.", "long nose pliers", "tang lancip isolasi 1000V"], "tang krimping scun": [100000, 600000, "p", "Tipe ratchet untuk lug/skun kabel 0,5–16 mm²", "Krimping skun kabel kontrol/daya di panel.", "cable lug crimping tool", "tang krimping skun kabel ratchet"], "tang krimping rj45 + lan tester": [120000, 500000, "p", "RJ45 Cat5e/Cat6, tester 8 pin", "Pembuatan kabel LAN dan pengecekan jalur jaringan RTU/telekomunikasi.", "RJ45 crimping tool cable tester", "tang krimping RJ45 dan LAN tester"], "tang krimping ferules": [150000, 800000, "p", "Ferrule/pin terminal 0,25–6 mm² (DIN 46228)", "Pemasangan ferrule pada kabel kontrol sebelum masuk terminal.", "ferrule crimping tool", "tang krimping ferrule pin terminal"], "pengupas kabel": [50000, 400000, "p", "Tipe otomatis, kapasitas 0,2–6 mm²", "Mengupas isolasi kabel kontrol tanpa merusak konduktor.", "wire stripper", "pengupas kabel otomatis"], "obeng (plus dan minus)": [80000, 500000, "p", "IEC 60900 / VDE 1000 V; ukuran PH1–PH2 dan SL 3–6 mm", "Pekerjaan terminal dan panel; versi berisolasi untuk area bertegangan.", "insulated screwdriver set", "obeng set isolasi 1000V plus minus"], "hex key long set (kunci l)": [40000, 250000, "p", "Chrome-vanadium, set metrik 1,5–10 mm, tipe long arm", "Pembukaan/pengencangan baut hex pada panel dan perangkat.", "hex key set long", "kunci L hex long set"], "torx key long set (kunci bintang)": [50000, 300000, "p", "Chrome-vanadium, set T10–T50, tipe long arm", "Pembukaan/pengencangan baut torx pada perangkat.", "torx key set", "kunci bintang torx long set"], "solder": [60000, 800000, "p", "Suhu adjustable 200–480 °C, 40–60 W", "Penyambungan kabel dan komponen kecil pada perangkat telekomunikasi/RTU.", "soldering iron", "solder listrik adjustable temperature"], "timah": [25000, 100000, "p", "Timah solder bercampur flux, diameter 0,8–1 mm", "Pasangan solder untuk penyambungan kabel/komponen.", "solder wire", "timah solder gulung"], "tespen": [10000, 80000, "p", "Test pen AC tegangan rendah (≤ 250 V), bukan untuk tegangan menengah", "Cek keberadaan tegangan rendah pada panel/terminal.", "voltage tester screwdriver", "tespen listrik"], "kunci ring set": [150000, 900000, "p", "Chrome-vanadium, set 6–32 mm", "Pekerjaan mekanik pada baut panel/tiang.", "combination wrench set", "kunci ring set"], "kunci pas set": [150000, 900000, "p", "Chrome-vanadium, set 6–32 mm", "Pekerjaan mekanik pada baut panel/tiang.", "open end wrench set", "kunci pas set"], "kuas": [5000, 30000, "p", "Bulu halus non-konduktif/antistatik", "Membersihkan debu pada panel dan perangkat.", "paint brush", "kuas pembersih panel"], "laptop": [7000000, 14000000, "p", "Acuan: Core i5, RAM 8–16 GB, SSD 512 GB, port USB/LAN", "Konfigurasi dan pengujian RTU, IED, radio, serta pelaporan pekerjaan.", "laptop computer", "laptop engineering core i5"], "insulating stick 20 kv": [1500000, 5000000, "p", "IEC 60855-1 (tongkat isolasi), kelas 20 kV, panjang ≥ 1,2–2 m", "Dipakai untuk pengoperasian/pengecekan peralatan 20 kV; simpan kering dan uji dielektrik berkala.", "hot stick lineman", "insulating stick hot stick 20kV"], "baterai tester digital": [150000, 750000, "p", "Penguji kapasitas/tegangan baterai 12–48 V", "Pemeriksaan kondisi baterai catu daya RTU/radio.", "battery tester digital", "battery tester digital 12V"], "kursi lipat": [100000, 350000, "p", "Rangka besi/aluminium, beban ≥ 100 kg", "Perlengkapan kerja lapangan saat konfigurasi.", "folding chair", "kursi lipat portable"], "meja lipat (untuk laptop)": [150000, 500000, "p", "Rangka lipat, tinggi stabil untuk laptop", "Meja kerja laptop di lokasi gardu/menara.", "folding laptop table", "meja lipat laptop portable"], "inverter mobil 12v-220v": [250000, 1200000, "p", "12 V DC ke 220 V AC, min. 500 W, dengan proteksi beban lebih", "Catu daya laptop/peralatan di kendaraan.", "car power inverter 12V", "inverter mobil 12V 220V 500W"], "kabel roll": [150000, 500000, "p", "Kabel 3×1,5 mm², panjang ≥ 20 m, dengan pengaman termal (SNI IEC 60884)", "Catu daya peralatan kerja di lokasi.", "extension cord reel", "kabel roll 20 meter"], "safety belt (full body harnes)": [450000, 2500000, "p", "EN 361 (full body harness) + lanyard EN 355 dan konektor EN 362", "Wajib untuk pekerjaan di ketinggian (Permenakertrans 9/2016); periksa jahitan dan hook sebelum dipakai.", "full body safety harness", "full body harness lanyard double hook"], "helm safety warna kuning setara delta plus": [100000, 350000, "p", "SNI 1811 / EN 397; untuk pekerjaan listrik EN 50365 (isolasi 1000 V)", "Wajib di area kerja; pilih tipe tanpa ventilasi logam untuk pekerjaan kelistrikan.", "safety helmet hard hat yellow", "helm safety kuning Delta Plus"], "sarung tangan setara jogger": [50000, 200000, "p", "EN 388 (proteksi mekanis)", "Sarung tangan kerja umum; bukan pengganti sarung tangan isolasi.", "work gloves", "sarung tangan safety Jogger"], "jas hujan": [80000, 350000, "p", "PVC/polyester berlapis, jaket dan celana", "Pekerjaan lapangan saat hujan; tetap hindari pekerjaan bertegangan saat hujan.", "raincoat", "jas hujan set jaket celana"], "kotak p3k lengkap": [150000, 600000, "p", "Isi sesuai Permenakertrans 15/2008 (P3K di tempat kerja)", "Wajib tersedia di kendaraan/tim kerja; cek masa kedaluwarsa isi.", "first aid kit", "kotak P3K lengkap"], "sepatu safety setara jogger": [350000, 800000, "p", "SNI 7079 / EN ISO 20345 (S3), steel toe, anti tembus dan anti slip", "Alas kaki wajib di lokasi kerja.", "safety shoes steel toe", "sepatu safety Jogger"], "kacamata safety (uv)": [25000, 150000, "p", "ANSI Z87.1 / EN 166, UV400", "Perlindungan mata dari debu, percikan, dan sinar UV.", "safety glasses", "kacamata safety UV anti gores"], "senter kepala": [80000, 500000, "p", "LED ≥ 300 lm, rechargeable, IPX4", "Penerangan saat pekerjaan malam/ruang gelap sambil bebas tangan.", "headlamp", "senter kepala LED rechargeable"], "payung besar": [60000, 250000, "p", "Payung lapangan diameter ≥ 120 cm", "Peneduh/pelindung hujan untuk perangkat dan petugas (non-konduktif lebih baik).", "umbrella", "payung besar lapangan"], "sepatu safety 20 kv kelas 2": [2000000, 2950000, "w", "EN 50321 Class 0 / ASTM F1117 (dielektrik) + EN ISO 20345 / ASTM F2413", "Alas kaki dielektrik untuk pekerjaan tegangan menengah; teruji 20 kV pada sepatu penuh.", "dielectric safety boots", "sepatu safety dielektrik 20kV EN 50321"], "sarung tangan safety 1 kv": [250000, 900000, "p", "IEC 60903 Class 0 (1000 V AC) / Class 00 (500 V AC)", "Pekerjaan tegangan rendah pada panel; bukan untuk tegangan menengah.", "electrical insulating gloves", "sarung tangan isolasi 1000V class 0 IEC 60903"], "vswr meter": [700000, 3500000, "p", "Rentang frekuensi harus mencakup band VHF/UHF yang dipakai", "Mengukur VSWR/daya antena dan feeder repeater.", "SWR meter", "VSWR meter radio VHF UHF"], "vector network analyzer": [1500000, 6000000, "p", "Kelas NanoVNA/LiteVNA; kalibrasi SOLT; rentang sesuai band kerja", "Mengukur antena, feeder, dan filter pada sistem radio. Kelas laboratorium jauh lebih mahal.", "vector network analyzer", "vector network analyzer portable"], "kabel data motorolla 1 set (3 jenis)": [300000, 1500000, "p", "Set kabel sesuai tipe radio Motorola yang dipakai", "Programming dan servis radio Motorola.", "USB programming cable radio", "kabel data programming Motorola"], "multimeter digital (fluke)": [1900000, 6800000, "w", "IEC 61010-1 CAT III 600 V (CAT IV bila di gardu); True RMS", "Pengukuran tegangan/arus/resistansi; cek fungsi alat sebelum dipakai.", "digital multimeter Fluke", "Fluke 117 digital multimeter"], "ugreen lan adapter (usb to lan)": [120000, 350000, "p", "USB 3.0 ke Gigabit Ethernet", "Menambah port LAN pada laptop untuk koneksi RTU/IED.", "USB ethernet adapter", "Ugreen USB to LAN gigabit"], "ht icom": [2000000, 4500000, "p", "Band VHF/UHF sesuai izin stasiun radio (ISR)", "Komunikasi tim lapangan dengan Command Center.", "Icom handheld transceiver", "HT Icom IC-V86 VHF"], "obengtekiro (plus dan minus) 1 set": [100000, 450000, "p", "Obeng ukuran PH1–PH2 dan SL 3–6 mm", "Pekerjaan terminal dan panel.", "screwdriver set", "obeng Tekiro set plus minus"], "voltage detector 35 kv equival": [1400000, 3500000, "w", "IEC 61243-1 (detektor tegangan kapasitif 20–36 kV) + tongkat isolasi", "Cek tegangan sebelum pekerjaan; lakukan uji fungsi pada sumber/proving unit sebelum dan sesudah pemakaian.", "high voltage detector", "voltage detector 20kV 35kV tongkat"], "life vest": [150000, 600000, "p", "Pelampung (PFD) standar SOLAS/SNI", "Wajib untuk pekerjaan di perairan atau penyeberangan pulau.", "life jacket", "life vest jaket pelampung"], "phase sequence": [600000, 3000000, "p", "Penguji urutan fasa, IEC 61010 CAT III 600 V", "Memastikan urutan fasa sebelum pengoperasian/pemasangan peralatan.", "phase sequence tester", "phase sequence tester urutan fasa"], "tenda lipat otomatis 2x2": [600000, 1500000, "p", "2×2 m, rangka besi/aluminium, atap waterproof", "Peneduh perangkat dan petugas di lokasi kerja terbuka.", "pop-up canopy tent", "tenda lipat otomatis 2x2"], "sarung tangan safety 20 kv": [860000, 1500000, "w", "IEC 60903 / ASTM D120 — Class 3 (maks. 26,5 kV AC) disarankan untuk sistem 20 kV; Class 2 hanya sampai 17 kV", "Wajib untuk pekerjaan pada/dekat instalasi 20 kV. Lakukan cek tiup (air test) sebelum dipakai, pakai bersama pelindung kulit, dan uji ulang berkala.", "insulating rubber gloves lineman", "sarung tangan isolasi listrik 20kV class 3 IEC 60903"], "sepatu safety 20 kv": [2000000, 2950000, "w", "EN 50321 Class 0 / ASTM F1117 (dielektrik) + EN ISO 20345 / ASTM F2413", "Alas kaki dielektrik untuk pekerjaan tegangan menengah; teruji 20 kV pada sepatu penuh.", "dielectric safety boots", "sepatu safety dielektrik 20kV EN 50321"]};
 
 /* ===================== UTIL ===================== */
 const $ = s => document.querySelector(s);
@@ -267,9 +294,19 @@ async function saveDB(payload){
   const j = await r.json();
   if (!j.ok) throw new Error(j.error || "Gagal menyimpan");
   DB = DB.filter(r => !(r.tahun===payload.tahun && r.bulan===payload.bulan && r.unit===payload.unit && r.team===payload.team));
-  for (const x of payload.rows) DB.push({tahun:payload.tahun,bulan:payload.bulan,unit:payload.unit,team:payload.team,itemId:x.itemId,kategori:x.kategori,realisasi:x.realisasi,keterangan:x.keterangan});
+  for (const x of payload.rows) DB.push({tahun:payload.tahun,bulan:payload.bulan,unit:payload.unit,team:payload.team,itemId:x.itemId,kategori:x.kategori,realisasi:x.realisasi,keterangan:x.keterangan,kondisi:x.kondisi});
   buildIndex();
 }
+
+/* Header tabel bertingkat (2 baris): baris ke-2 menempel tepat di bawah baris ke-1 */
+function fixSticky(){
+  document.querySelectorAll(".tw thead").forEach(h => {
+    if (h.rows.length < 2) return;
+    let top = 0;
+    for (const r of h.rows){ [...r.cells].forEach(c => c.style.top = top + "px"); top += r.getBoundingClientRect().height; }
+  });
+}
+window.addEventListener("resize", () => requestAnimationFrame(fixSticky));
 
 /* ===================== NAVIGASI ===================== */
 let page = "input";
@@ -281,7 +318,7 @@ $("#nav").addEventListener("click", e => {
   ["input","monitoring","kurang"].forEach(p => $("#p-"+p).classList.toggle("hide", p !== page));
   renderPage();
 });
-function renderPage(){ if (page==="input") renderInput(); else if (page==="monitoring") renderMon(); else renderKur(); }
+function renderPage(){ if (page==="input") renderInput(); else if (page==="monitoring") renderMon(); else renderKur(); requestAnimationFrame(fixSticky); }
 $("#btnReload").onclick = async () => { if (dirty && !confirm("Perubahan belum disimpan akan hilang. Lanjutkan?")) return; dirty=false; await loadDB(); renderPage(); toast("Data dimuat ulang"); };
 
 /* ===================== HALAMAN INPUT ===================== */
@@ -310,49 +347,93 @@ function initInputFilters(){
 }
 function inSel(){ return {tahun:+$("#inTahun").value, bulan:+$("#inBulan").value, unit:$("#inUnit").value, team:$("#inTeam").value}; }
 
+const KOND = ["Baik","Rusak Ringan","Rusak Berat","Belum Ada"];
+const kondSel = (id,v) => `<select class="in-kond" data-kond="${id}" data-prev="${esc(v)}"><option value="">Pilih kondisi…</option>${KOND.map(k=>`<option${k===v?" selected":""}>${k}</option>`).join("")}</select>`;
+// nilai awal baris dari data tersimpan; data lama (belum punya kondisi) diisi otomatis: ada barang = Baik, kosong = Belum Ada
+function initVal(r){
+  if (!r) return {k:"", v:"", ket:"", legacy:false};
+  const legacy = !r.kondisi;
+  return {k: r.kondisi || (r.realisasi > 0 ? "Baik" : "Belum Ada"), v: String(r.realisasi), ket: r.keterangan || "", legacy};
+}
+let ORIG = {}, SEQ = true;
+const stepEls = () => [...document.querySelectorAll("#inBody [data-step]")];
+function stepState(el){
+  const k = el.querySelector("[data-kond]").value, v = el.querySelector("[data-id]").value, ket = el.querySelector("[data-ket]").value.trim();
+  const complete = !!k && (k === "Belum Ada" || (v !== "" && Number.isInteger(Number(v)) && Number(v) >= 1));
+  return {id:el.dataset.step, k, v, ket, complete};
+}
+function refreshInput(){
+  let ok = true, done = 0, cur = null, chg = 0; const els = stepEls();
+  for (const el of els){
+    const st = stepState(el), lock = SEQ && !ok;
+    if (st.complete) done++;
+    el.classList.toggle("locked", lock); el.classList.toggle("done", st.complete);
+    el.querySelectorAll("select,input,button.sb").forEach(x => { x.disabled = lock || (st.k === "Belum Ada" && x.matches("[data-id],button.sb")); });
+    if (!SEQ){ const o = ORIG[st.id] || {k:"",v:"",ket:""}; const nv = st.k === "Belum Ada" ? "0" : st.v, ov = o.k === "Belum Ada" ? "0" : String(o.v); const c = o.k !== st.k || ov !== nv || o.ket !== st.ket; el.classList.toggle("chg", c); if (c) chg++; }
+    if (!st.complete && ok){ ok = false; cur = el; }
+  }
+  const nm = cur ? (cur.dataset.step === "KEND" ? "Kendaraan" : cur.querySelector(".ur")?.textContent.replace(/^\d+\.\s*/,"").trim()) : "";
+  $("#inStat").className = "pill " + (done === els.length ? "g" : "y");
+  $("#inStat").textContent = `Lengkap ${done} dari ${els.length} uraian` + (SEQ && cur ? ` · berikutnya: ${nm}` : "") + (!SEQ ? ` · ${chg} baris diubah` : "");
+}
 function renderInput(){
   const s = inSel(), team = teamBy(s.team), key = `${s.tahun}|${s.bulan}|${s.unit}|${s.team}`;
   const ex = IDX.get(key), kk = KEND[s.unit][s.team];
-  const kv = ex?.get("KEND");
+  SEQ = !ex; ORIG = {};
+  const kv = initVal(ex?.get("KEND")); if (ex) ORIG.KEND = {k:kv.k, v:kv.v, ket:kv.ket};
   const rows = ITEMS[s.team].map(([no,ur,sat,k]) => {
-    const id = s.team+"-"+no, r = ex?.get(id);
-    return `<tr><td class="n mh">${no}</td><td class="ur"><span class="mn">${no}. </span>${esc(ur)}</td><td class="c" data-label="Satuan">${esc(sat)}</td><td class="num" data-label="Target (unit ini)">${unitKontrak(s.team,k,s.unit)}</td>
-      <td class="c" data-label="Realisasi"><div class="stp"><button type="button" class="sb" data-d="-1" aria-label="Kurangi">−</button><input type="number" inputmode="numeric" min="0" step="1" class="in-num" data-id="${id}" value="${r ? r.realisasi : ""}" placeholder="0"><button type="button" class="sb" data-d="1" aria-label="Tambah">+</button></div></td>
-      <td class="kt" data-label="Keterangan"><input type="text" data-ket="${id}" value="${esc(r?.keterangan||"")}" placeholder="Keterangan"></td></tr>`;
+    const id = s.team+"-"+no, iv = initVal(ex?.get(id));
+    if (ex) ORIG[id] = {k:iv.k, v:iv.v, ket:iv.ket};
+    return `<tr class="step" data-step="${id}"><td class="n mh">${no}</td><td class="ur"><span class="mn">${no}. </span>${esc(ur)}</td><td class="c" data-label="Satuan">${esc(sat)}</td><td class="num" data-label="Target (unit ini)">${unitKontrak(s.team,k,s.unit)}</td>
+      <td class="c" data-label="Kondisi">${kondSel(id,iv.k)}${iv.legacy?'<div class="lgc">data lama — periksa</div>':""}</td>
+      <td class="c" data-label="Realisasi"><div class="stp"><button type="button" class="sb" data-d="-1" aria-label="Kurangi">−</button><input type="number" inputmode="numeric" min="0" step="1" class="in-num" data-id="${id}" value="${iv.v}" placeholder="0"><button type="button" class="sb" data-d="1" aria-label="Tambah">+</button></div></td>
+      <td class="kt" data-label="Keterangan"><input type="text" data-ket="${id}" value="${esc(iv.ket)}" placeholder="Keterangan (opsional)"></td><td class="c" data-label="Foto">${eye(ur,0)}</td></tr>`;
   }).join("");
   $("#inBody").innerHTML = `
   <div class="card">
     <div class="row">
       <div><b>${esc(s.unit)}</b> — ${esc(team.name)}<div class="mut">${MONTHS[s.bulan-1]} ${s.tahun}</div></div>
       <span class="sp"></span>
-      ${ex ? '<span class="pill g">✔ Data sudah tersimpan (mode ubah)</span>' : '<span class="pill y">Data baru</span>'}
+      ${ex ? '<span class="pill g">✔ Data sudah tersimpan (mode revisi)</span>' : '<span class="pill y">Data baru — isi berurutan</span>'}
       <button class="btn sec" id="btnCopy" title="Salin isian dari periode terakhir sebelumnya">⧉ Salin dari periode sebelumnya</button>
     </div>
+    <div class="note info" style="margin:10px 0 0">${ex ? "<b>Mode revisi:</b> data periode ini sudah ada dan semua baris terbuka. Ubah hanya baris yang perlu direvisi; baris yang diubah ditandai kuning, lalu simpan." : "<b>Isi berurutan:</b> setiap uraian wajib diisi (Kondisi dan Realisasi). Uraian berikutnya baru terbuka setelah uraian di atasnya lengkap. Pilih <b>Belum Ada</b> jika barang belum ada (realisasi otomatis 0)."}</div>
   </div>
-  <div class="card">
+  <div class="card step" data-step="KEND">
     <h2>A. Kendaraan</h2>
-    <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+    <div class="filters" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
       <div><label class="l">Target (unit ini)</label><input type="text" value="${kk}" disabled></div>
-      <div><label class="l">Realisasi</label><div class="stp"><button type="button" class="sb" data-d="-1">−</button><input type="number" inputmode="numeric" min="0" step="1" id="inKend" class="in-num" value="${kv ? kv.realisasi : ""}" placeholder="0"><button type="button" class="sb" data-d="1">+</button></div></div>
-      <div style="grid-column:span 2"><label class="l">Keterangan</label><input type="text" id="inKendKet" value="${esc(kv?.keterangan||"")}" placeholder="Keterangan"></div>
+      <div><label class="l">Kondisi</label>${kondSel("KEND",kv.k)}${kv.legacy?'<div class="lgc">data lama — periksa</div>':""}</div>
+      <div><label class="l">Realisasi</label><div class="stp"><button type="button" class="sb" data-d="-1">−</button><input type="number" inputmode="numeric" min="0" step="1" data-id="KEND" class="in-num" value="${kv.v}" placeholder="0"><button type="button" class="sb" data-d="1">+</button></div></div>
+      <div><label class="l">Keterangan</label><input type="text" data-ket="KEND" value="${esc(kv.ket)}" placeholder="Keterangan (opsional)"></div>
     </div>
   </div>
   <div class="card">
     <div class="row"><h2 style="margin:0">${team.sec}. ${esc(team.title)}</h2><span class="sp"></span><span class="pill" id="inStat"></span></div>
-    <div class="note info" style="margin-top:10px"><b>${esc(s.unit)}</b> memiliki <b>${teamCount(s.team,s.unit)} tim</b> (${teamCount(s.team,s.unit)*ORG_PER_TIM} orang). Kolom <b>Target</b> dihitung otomatis: peralatan per tim × jumlah tim, peralatan yang melekat pada petugas × jumlah orang. Isi <b>Realisasi</b> sesuai jumlah yang sudah dimiliki unit ini.</div>
-    <div class="tw"><table class="ct"><thead><tr><th style="width:46px">No</th><th>Uraian</th><th style="width:70px">Sat</th><th style="width:80px">Target</th><th style="width:110px">Realisasi</th><th style="min-width:200px">Keterangan</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="note info" style="margin-top:10px"><b>${esc(s.unit)}</b> memiliki <b>${teamCount(s.team,s.unit)} tim</b> (${teamCount(s.team,s.unit)*ORG_PER_TIM} orang). Kolom <b>Target</b> dihitung otomatis: peralatan per tim × jumlah tim, peralatan yang melekat pada petugas × jumlah orang. <b>Realisasi</b> = jumlah yang sudah dimiliki unit ini.</div>
+    <div class="tw"><table class="ct"><thead><tr><th style="width:46px">No</th><th>Uraian</th><th style="width:70px">Sat</th><th style="width:80px">Target</th><th style="width:150px">Kondisi</th><th style="width:130px">Realisasi</th><th style="min-width:180px">Keterangan</th><th style="width:56px">Foto</th></tr></thead><tbody>${rows}</tbody></table></div>
   </div>
-  <div class="sticky-save"><button class="btn ok" id="btnSave">💾 Simpan ke Google Sheet</button></div>`;
-  const upd = () => { const n=[...document.querySelectorAll("#inBody input[data-id]")].filter(i=>i.value!=="").length; $("#inStat").textContent = `Terisi ${n} dari ${ITEMS[s.team].length} item`; };
-  $("#inBody").oninput = () => { dirty = true; upd(); };
-  $("#inBody").onclick = e => {
-    const b = e.target.closest(".sb"); if (!b) return;
-    const i = b.parentElement.querySelector("input"); i.value = Math.max(0, (parseInt(i.value) || 0) + Number(b.dataset.d));
-    dirty = true; upd();
+  <div class="sticky-save"><button class="btn ok" id="btnSave">💾 Simpan Data</button></div>`;
+  const body = $("#inBody");
+  body.oninput = () => { dirty = true; refreshInput(); };
+  body.onchange = e => {
+    const sel = e.target.closest("[data-kond]"); if (!sel) return;
+    const st = sel.closest("[data-step]"), inp = st.querySelector("[data-id]"), prev = sel.dataset.prev;
+    if (sel.value === "Belum Ada") inp.value = "0"; else if (prev === "Belum Ada") inp.value = "";
+    sel.dataset.prev = sel.value; st.querySelector(".lgc")?.remove();
+    dirty = true; refreshInput();
+    if (SEQ && sel.value && sel.value !== "Belum Ada") inp.focus();
   };
-  upd();
+  body.onclick = e => {
+    const b = e.target.closest(".sb"); if (!b || b.disabled) return;
+    const i = b.parentElement.querySelector("input"); i.value = Math.max(0, (parseInt(i.value) || 0) + Number(b.dataset.d));
+    b.closest("[data-step]").querySelector(".lgc")?.remove();
+    dirty = true; refreshInput();
+  };
+  refreshInput();
   $("#btnSave").onclick = saveInput;
   $("#btnCopy").onclick = copyPrev;
+  requestAnimationFrame(fixSticky);
 }
 function copyPrev(){
   const s = inSel(); let best = null;
@@ -364,28 +445,36 @@ function copyPrev(){
   }
   if (!best) return toast("Belum ada data periode sebelumnya untuk unit/team ini", true);
   const m = IDX.get(best.k);
-  document.querySelectorAll("#inBody input[data-id]").forEach(i => { const r=m.get(i.dataset.id); i.value = r ? r.realisasi : ""; });
-  document.querySelectorAll("#inBody input[data-ket]").forEach(i => { const r=m.get(i.dataset.ket); i.value = r ? r.keterangan : ""; });
-  const kv = m.get("KEND"); $("#inKend").value = kv ? kv.realisasi : ""; $("#inKendKet").value = kv?.keterangan || "";
-  dirty = true; $("#inStat").textContent = "Disalin — periksa lalu simpan";
-  toast(`Disalin dari ${MONTHS[+best.k.split("|")[1]-1]} ${best.k.split("|")[0]}. Jangan lupa simpan.`);
+  stepEls().forEach(el => {
+    const id = el.dataset.step, iv = initVal(m.get(id)), sel = el.querySelector("[data-kond]");
+    sel.value = iv.k; sel.dataset.prev = iv.k; el.querySelector("[data-id]").value = iv.v; el.querySelector("[data-ket]").value = iv.ket;
+    el.querySelector(".lgc")?.remove();
+  });
+  dirty = true; refreshInput();
+  toast(`Disalin dari ${MONTHS[+best.k.split("|")[1]-1]} ${best.k.split("|")[0]}. Periksa lalu simpan.`);
 }
 async function saveInput(){
   const s = inSel(), team = teamBy(s.team), rows = [];
-  const num = v => { const n = v === "" ? 0 : Number(v); return n; };
-  const bad = [...document.querySelectorAll("#inBody input[type=number]")].find(i => i.value !== "" && (!(Number(i.value) >= 0) || !Number.isInteger(Number(i.value))));
-  if (bad){ bad.focus(); return toast("Realisasi harus bilangan bulat ≥ 0", true); }
-  rows.push({kategori:"Kendaraan", itemId:"KEND", no:"", uraian:"Kendaraan", sat:"unit", kontrak:KEND[s.unit][s.team], realisasi:num($("#inKend").value), keterangan:$("#inKendKet").value.trim()});
+  for (const el of stepEls()){
+    const st = stepState(el);
+    if (!st.complete){
+      el.scrollIntoView({block:"center", behavior:"smooth"}); el.querySelector("select").focus();
+      const nm = st.id === "KEND" ? "Kendaraan" : el.querySelector(".ur").textContent.trim();
+      return toast(`Uraian belum lengkap: ${nm}. Pilih Kondisi dan isi Realisasi.`, true);
+    }
+  }
+  const mk = (el) => { const st = stepState(el); return {kondisi:st.k, realisasi:st.k === "Belum Ada" ? 0 : Number(st.v), keterangan:st.ket}; };
+  const kel = document.querySelector('#inBody [data-step="KEND"]');
+  rows.push({kategori:"Kendaraan", itemId:"KEND", no:"", uraian:"Kendaraan", sat:"unit", kontrak:KEND[s.unit][s.team], ...mk(kel)});
   for (const [no,ur,sat,k] of ITEMS[s.team]){
-    const id = s.team+"-"+no;
-    rows.push({kategori:team.short, itemId:id, no, uraian:ur, sat, kontrak:unitKontrak(s.team,k,s.unit),
-      realisasi:num(document.querySelector(`[data-id="${id}"]`).value), keterangan:document.querySelector(`[data-ket="${id}"]`).value.trim()});
+    const id = s.team+"-"+no, el = document.querySelector(`#inBody [data-step="${id}"]`);
+    rows.push({kategori:team.short, itemId:id, no, uraian:ur, sat, kontrak:unitKontrak(s.team,k,s.unit), ...mk(el)});
   }
   const btn = $("#btnSave"); btn.disabled = true; btn.textContent = "Menyimpan…";
   try{
     await saveDB({tahun:s.tahun, bulan:s.bulan, namaBulan:MONTHS[s.bulan-1], unit:s.unit, team:s.team, teamName:team.name, rows});
     dirty = false; toast("✔ Data berhasil disimpan"); renderInput();
-  }catch(e){ toast("Gagal menyimpan: " + e.message, true); btn.disabled=false; btn.textContent="💾 Simpan ke Google Sheet"; }
+  }catch(e){ toast("Gagal menyimpan: " + e.message, true); btn.disabled=false; btn.textContent="💾 Simpan Data"; }
 }
 
 /* ===================== KOMPONEN FILTER (MONITORING) ===================== */
@@ -434,6 +523,43 @@ function periodText(st){
   return m.map(x => MONTHS[x-1]).join(", ") + " " + st.tahun;
 }
 
+/* ===================== KATALOG: FOTO, STANDAR, ESTIMASI HARGA ===================== */
+const SATMAP = {}; Object.values(ITEMS).forEach(a => a.forEach(([no,u,s]) => SATMAP[u.toLowerCase()] = s));
+const catOf = u => CAT[String(u).toLowerCase()];
+const rp = n => "Rp" + Math.round(n).toLocaleString("id-ID");
+const rpc = n => n >= 1e6 ? (n/1e6).toFixed(2).replace(/\.?0+$/,"").replace(".",",") + " jt" : Math.round(n/1e3) + " rb";
+const priceTxt = u => { const c = catOf(u); return c ? `${rpc(c[0])} – ${rpc(c[1])}` : "–"; };
+const eye = (u,lack) => `<button type="button" class="eye" data-eye="${esc(u)}" data-lack="${lack||0}" title="Lihat contoh foto, standar &amp; estimasi harga" aria-label="Lihat contoh foto">👁</button>`;
+const PHCACHE = {};
+async function loadPhotos(q, box){
+  try{
+    if (!PHCACHE[q]){
+      const url = "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=360&gsrsearch=" + encodeURIComponent(q + " filetype:bitmap");
+      const j = await (await fetch(url)).json();
+      PHCACHE[q] = Object.values(j.query?.pages || {}).sort((a,b)=>a.index-b.index).filter(p=>p.imageinfo?.[0]).map(p=>({t:p.imageinfo[0].thumburl || p.imageinfo[0].url, d:p.imageinfo[0].descriptionurl, n:(p.title||"").replace(/^File:/,"")}));
+    }
+    const arr = PHCACHE[q];
+    if (!box.isConnected) return;
+    box.innerHTML = arr.length ? arr.map(p => `<a href="${esc(p.d)}" target="_blank" rel="noopener" title="${esc(p.n)}"><img src="${esc(p.t)}" loading="lazy" alt="${esc(p.n)}"></a>`).join("") + '<div class="mut" style="grid-column:1/-1;font-size:11px">Sumber: Wikimedia Commons</div>'
+      : '<span class="mut">Foto contoh belum ditemukan otomatis. Gunakan tombol Google Gambar di bawah.</span>';
+  }catch(e){ if (box.isConnected) box.innerHTML = '<span class="mut">Foto otomatis tidak dapat dimuat (periksa koneksi internet). Gunakan tombol Google Gambar di bawah.</span>'; }
+}
+function showFoto(u, lack){
+  const c = catOf(u), sat = SATMAP[u.toLowerCase()] || "";
+  let h = "";
+  if (c){
+    h += `<div class="mst"><span class="pill">Est. harga satuan: ${rp(c[0])} – ${rp(c[1])}</span><span class="pill ${c[2]==="w"?"g":"y"}">${c[2]==="w"?"Berdasarkan telusur marketplace":"Perkiraan pasar"}</span>${lack>0?`<span class="pill r">Kurang ${lack} ${esc(sat)}: est. ${rp(lack*c[0])} – ${rp(lack*c[1])}</span>`:""}</div>
+      <div class="spec"><b>Standar acuan</b><div>${esc(c[3])}</div><b>Standar pekerjaan</b><div>${esc(c[4])}</div></div>`;
+  } else h += '<div class="note">Data harga dan standar belum tersedia untuk item ini.</div>';
+  const g = encodeURIComponent((c && c[6]) || u);
+  h += `<b style="font-size:13px">Contoh foto barang</b><div class="ph" id="phBox">Memuat foto…</div>
+    <div class="row" style="margin-top:10px"><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${g}">🔍 Google Gambar</a><a class="btn sec" target="_blank" rel="noopener" href="https://www.tokopedia.com/search?st=product&q=${g}">🛒 Cari di Tokopedia</a></div>
+    <div class="mut" style="font-size:12px;margin-top:8px">Foto otomatis berasal dari Wikimedia Commons dan bisa kurang spesifik; gunakan Google Gambar untuk foto sesuai standar. Harga adalah perkiraan, belum termasuk ongkir/PPN.</div>`;
+  showModal(`${esc(u)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">Satuan: ${esc(sat)}</div>`, h);
+  loadPhotos((c && c[5]) || u, $("#phBox"));
+}
+document.addEventListener("click", e => { const b = e.target.closest(".eye"); if (b) showFoto(b.dataset.eye, +b.dataset.lack || 0); });
+
 /* ===================== PERHITUNGAN ===================== */
 // Untuk setiap unit+team dipakai data bulan TERAKHIR yang memiliki data di antara bulan terpilih
 function pick(tahun, months, unit, team){
@@ -451,19 +577,19 @@ function compute(st){
     (res.kend[u] = res.kend[u] || {});
     const p = pick(st.tahun, st.months, u, c), r = p?.map.get("KEND");
     if (p) res.filled++;
-    res.kend[u][c] = {kontrak:KEND[u][c], real:r ? r.realisasi : 0, ket:r?.keterangan || "", has:!!p, bulan:p?.bulan};
+    res.kend[u][c] = {kontrak:KEND[u][c], real:r ? r.realisasi : 0, ket:r?.keterangan || "", kond:r?.kondisi || "", has:!!p, bulan:p?.bulan};
   }
   for (const t of teams){
     res.items[t.code] = ITEMS[t.code].map(([no,ur,sat,k]) => {
-      const id = t.code+"-"+no; let real = 0, kon = 0, lack = 0, met = 0; const per = {}, ku = {}, bln = {}, kun = {}, kets = [];
-      units.forEach(u => { per[u] = null; kun[u] = null; ku[u] = ""; });
+      const id = t.code+"-"+no; let real = 0, kon = 0, lack = 0, met = 0; const per = {}, ku = {}, bln = {}, kun = {}, kd = {}, kets = [];
+      units.forEach(u => { per[u] = null; kun[u] = null; ku[u] = ""; kd[u] = ""; });
       for (const u of tu[t.code]){
         const kk = unitKontrak(t.code,k,u), p = pick(st.tahun, st.months, u, t.code), r = p?.map.get(id);
-        kun[u] = kk; kon += kk; per[u] = p ? (r ? r.realisasi : 0) : null; ku[u] = r?.keterangan || ""; bln[u] = p?.bulan;
+        kun[u] = kk; kon += kk; per[u] = p ? (r ? r.realisasi : 0) : null; ku[u] = r?.keterangan || ""; kd[u] = r?.kondisi || ""; bln[u] = p?.bulan;
         const ru = per[u] || 0; real += ru; lack += Math.max(0, kk - ru); met += Math.min(ru, kk);
         if (r && r.keterangan) kets.push(u + ": " + r.keterangan);
       }
-      return {id, no, uraian:ur, sat, kontrak:kon, real, lack, met, per, kun, ku, bln, ket:kets.join("; ")};
+      return {id, no, uraian:ur, sat, kontrak:kon, real, lack, met, per, kun, ku, kd, bln, ket:kets.join("; ")};
     });
   }
   return res;
@@ -496,6 +622,7 @@ function drawMon(){
     ${missingCard(res)}
     <div class="card"><div class="hint">↔ Geser tabel ke samping untuk melihat semua kolom</div>${renderFormat(res)}</div>`;
   $("#btnExp").onclick = () => exportFormat(res);
+  requestAnimationFrame(fixSticky);
 }
 function missingCard(res){
   const miss = res.teams.map(t => ({t, n:res.tu[t.code].length, units:res.tu[t.code].filter(u => !res.kend[u][t.code].has)})).filter(x => x.units.length);
@@ -521,9 +648,9 @@ function renderFormat(res){
   for (const code of ["RTU","PRO","TEL"]){
     const t = res.teams.find(x => x.code === code); if (!t) continue;
     const rows = res.items[code], s = itemSum(res, code);
-    h += `<div class="sect">${t.sec}. ${esc(t.title)}</div><div class="tw" style="margin-bottom:10px"><table><thead><tr><th rowspan="2" style="width:46px">No</th><th rowspan="2">Uraian</th><th rowspan="2">Sat</th><th colspan="2">Volume</th><th rowspan="2">Keterangan</th></tr><tr><th>Kontrak</th><th>Realisasi</th></tr></thead><tbody>`
-      + rows.map(x => `<tr class="${x.real<x.kontrak?"low":""}"><td class="n">${x.no}</td><td>${esc(x.uraian)}</td><td class="c">${esc(x.sat)}</td><td class="num">${x.kontrak}</td><td class="num">${x.real}</td><td>${esc(x.ket)}</td></tr>`).join("")
-      + `<tr class="tot"><td colspan="3" class="c">PERSENTASE</td><td colspan="2" class="c">${fp(pct(s.r,s.k))}</td><td></td></tr></tbody></table></div>`;
+    h += `<div class="sect">${t.sec}. ${esc(t.title)}</div><div class="tw" style="margin-bottom:10px"><table><thead><tr><th rowspan="2" style="width:46px">No</th><th rowspan="2">Uraian</th><th rowspan="2">Sat</th><th colspan="2">Volume</th><th rowspan="2">Keterangan</th><th rowspan="2">Foto</th></tr><tr><th>Kontrak</th><th>Realisasi</th></tr></thead><tbody>`
+      + rows.map(x => `<tr class="${x.real<x.kontrak?"low":""}"><td class="n">${x.no}</td><td>${esc(x.uraian)}</td><td class="c">${esc(x.sat)}</td><td class="num">${x.kontrak}</td><td class="num">${x.real}</td><td>${esc(x.ket)}</td><td class="c">${eye(x.uraian,0)}</td></tr>`).join("")
+      + `<tr class="tot"><td colspan="3" class="c">PERSENTASE</td><td colspan="2" class="c">${fp(pct(s.r,s.k))}</td><td></td><td></td></tr></tbody></table></div>`;
   }
   const sm = summary(res), avg = sm.reduce((a,x)=>a+x.v,0)/sm.length;
   h += `<div class="sect">Ringkasan Pencapaian</div><div class="tw" style="max-width:720px"><table><tbody>`
@@ -607,6 +734,18 @@ function kurData(res){
   for (const [u,code] of res.pairs){ const c = res.kend[u][code]; kend.push({unit:u, team:teamBy(code), ...c, lack:Math.max(0,c.kontrak-c.real)}); }
   return {items, kend};
 }
+function aggLack(items){
+  const m = new Map();
+  for (const x of items){
+    const k = x.uraian.toLowerCase(); let a = m.get(k);
+    if (!a){ a = {uraian:x.uraian, sat:x.sat, kontrak:0, real:0, lack:0, teams:[]}; m.set(k,a); }
+    a.kontrak += x.kontrak; a.real += x.real; a.lack += x.lack;
+    if (x.lack > 0) a.teams.push({code:x.team.code, l:x.lack});
+  }
+  const out = [...m.values()].filter(a => a.lack > 0).map(a => { const c = catOf(a.uraian); a.c = c; a.lo = c ? a.lack*c[0] : null; a.hi = c ? a.lack*c[1] : null; return a; });
+  out.sort((a,b) => (b.hi||0) - (a.hi||0));
+  return out;
+}
 let KURD = [];
 const kurOpen = new Set();
 function lkb(n, d){ if (!n) return '<span class="ok0">0</span>'; KURD.push(d); return `<button type="button" class="lkb" data-kd="${KURD.length-1}" title="Klik untuk detail per unit">${n}</button>`; }
@@ -621,6 +760,12 @@ function drawKur(){
   let list = items.filter(x => (!kurOpt.onlyLack || x.lack>0) && (!kurOpt.q || x.uraian.toLowerCase().includes(kurOpt.q.toLowerCase())));
   if (kurOpt.sort==="lack") list.sort((a,b)=>b.lack-a.lack); else if (kurOpt.sort==="cap") list.sort((a,b)=>a.cap-b.cap);
   const kendList = kurOpt.onlyLack ? lackKend : kend;
+  const agg = aggLack(items);
+  const aLo = agg.reduce((a,x)=>a+(x.lo||0),0), aHi = agg.reduce((a,x)=>a+(x.hi||0),0), aNo = agg.filter(x=>!x.c).length;
+  const aggHtml = `<div class="card"><h2>Rekap Total Uraian Kekurangan (mengikuti filter)</h2>
+    <div class="mst"><span class="pill r">${agg.length} uraian kurang</span><span class="pill y">Est. total biaya: ${rp(aLo)} – ${rp(aHi)}</span>${aNo?`<span class="pill">${aNo} item belum ada data harga</span>`:""}</div>
+    ${agg.length ? `<div class="tw"><table class="ct"><thead><tr><th>No</th><th>Uraian</th><th>Sat</th><th>Kurang per Team</th><th>Target</th><th>Realisasi</th><th>Total Kurang</th><th>Est. Harga Satuan</th><th>Est. Total Biaya</th><th>Foto</th></tr></thead><tbody>${agg.map((x,i)=>`<tr class="low"><td class="n mh">${i+1}</td><td class="ur"><span class="mn">${i+1}. </span>${esc(x.uraian)}</td><td class="c" data-label="Satuan">${esc(x.sat)}</td><td class="c" data-label="Kurang per team">${x.teams.map(q=>`${q.code}: <b>${q.l}</b>`).join(" · ")}</td><td class="num" data-label="Target">${x.kontrak}</td><td class="num rb" data-label="Realisasi">${x.real}</td><td class="num" data-label="Total kurang"><b style="color:var(--bad)">${x.lack}</b></td><td class="c" data-label="Est. harga satuan">${priceTxt(x.uraian)}</td><td class="c" data-label="Est. total biaya">${x.c ? rpc(x.lo)+" – "+rpc(x.hi) : "–"}</td><td class="c" data-label="Foto">${eye(x.uraian,x.lack)}</td></tr>`).join("")}</tbody></table></div>` : '<span class="pill g">✔ Tidak ada kekurangan pada filter ini</span>'}
+    <div class="mut" style="font-size:12px;margin-top:8px">RTU = Har. RTU Peripheral, PRO = Har. Elektro Mekanik &amp; Proteksi, TEL = Har. Telekomunikasi. Harga adalah perkiraan rentang pasar Indonesia (Des 2026), belum termasuk ongkir/PPN; klik ikon mata untuk dasar harga dan standar.</div></div>`;
   const secs = res.teams.map(t => {
     const allT = items.filter(x=>x.team.code===t.code), lackT = allT.filter(x=>x.lack>0);
     const rows = list.filter(x=>x.team.code===t.code);
@@ -631,8 +776,8 @@ function drawKur(){
     const kTab = kRows.length ? `<div class="tw"><table class="ct"><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kekurangan</th></tr></thead><tbody>${
       kRows.map(x=>`<tr><td class="ur">${esc(x.unit)}</td><td class="num" data-label="Target">${x.kontrak}</td><td class="num${(x.has?x.real:0)<x.kontrak?" rb":""}" data-label="Realisasi">${x.has?x.real:"–"}</td><td class="num" data-label="Kekurangan">${lkb(x.lack,{type:"kend",title:`Kendaraan — ${x.unit}`,sub:t.name,rows:[x]})}</td></tr>`).join("")}</tbody></table></div>`
       : '<span class="pill g">✔ Tidak ada kekurangan kendaraan</span>';
-    const iTab = rows.length ? `<div class="tw"><table class="ct"><thead><tr><th>No</th><th>Uraian</th><th>Sat</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Capaian</th>${tuh}</tr></thead><tbody>${
-      rows.map(x=>`<tr class="${x.lack?"low":""}"><td class="n mh">${x.no}</td><td class="ur"><span class="mn">${x.no}. </span>${esc(x.uraian)}</td><td class="c" data-label="Satuan">${esc(x.sat)}</td><td class="num" data-label="Target">${x.kontrak}</td><td class="num${x.real<x.kontrak?" rb":""}" data-label="Realisasi">${x.real}</td><td class="num" data-label="Kurang">${lkb(x.lack,{type:"item",x,res})}</td><td class="c pc" data-label="Capaian">${fp(x.cap)}</td>${res.tu[t.code].map(u=>`<td class="c${(x.per[u]||0)<x.kun[u]?" rb":""}" data-label="${esc(u)} (target ${x.kun[u]})">${x.per[u]===null?'–':x.per[u]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`
+    const iTab = rows.length ? `<div class="tw"><table class="ct"><thead><tr><th>No</th><th>Uraian</th><th>Sat</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Capaian</th>${tuh}<th>Foto</th></tr></thead><tbody>${
+      rows.map(x=>`<tr class="${x.lack?"low":""}"><td class="n mh">${x.no}</td><td class="ur"><span class="mn">${x.no}. </span>${esc(x.uraian)}</td><td class="c" data-label="Satuan">${esc(x.sat)}</td><td class="num" data-label="Target">${x.kontrak}</td><td class="num${x.real<x.kontrak?" rb":""}" data-label="Realisasi">${x.real}</td><td class="num" data-label="Kurang">${lkb(x.lack,{type:"item",x,res})}</td><td class="c pc" data-label="Capaian">${fp(x.cap)}</td>${res.tu[t.code].map(u=>`<td class="c${(x.per[u]||0)<x.kun[u]?" rb":""}" data-label="${esc(u)} (target ${x.kun[u]})">${x.per[u]===null?'–':x.per[u]}</td>`).join("")}<td class="c" data-label="Foto">${eye(x.uraian,x.lack)}</td></tr>`).join("")}</tbody></table></div>`
       : '<span class="pill g">✔ Tidak ada item yang ditampilkan</span>';
     return `<details class="tsec" data-t="${t.code}"${kurOpen.has(t.code)?" open":""}><summary><span class="tn">${t.sec}. ${esc(t.name)}</span>
       <span class="pill ${lackT.length?"r":"g"}">${lackT.length} item kurang</span><span class="pill ${kLackSum?"y":"g"}">Kendaraan kurang ${kLackSum}</span><span class="pill">Capaian ${fp(pct(tr,tk))}</span>
@@ -654,13 +799,15 @@ function drawKur(){
     <div style="min-width:200px"><select id="kSort"><option value="asli">Urutan asli</option><option value="lack"${kurOpt.sort==="lack"?" selected":""}>Kekurangan terbanyak</option><option value="cap"${kurOpt.sort==="cap"?" selected":""}>Capaian terendah</option></select></div>
     <div style="flex:1;min-width:200px"><input type="text" id="kQ" placeholder="Cari uraian alat…" value="${esc(kurOpt.q)}"></div>
     <button class="btn sec" id="kOpenAll">Buka semua</button><button class="btn sec" id="kCloseAll">Tutup semua</button></div></div>
-  ${secs}`;
+  ${secs}
+  ${aggHtml}`;
   $("#kOnly").onchange = e => { kurOpt.onlyLack = e.target.checked; drawKur(); };
   $("#kSort").onchange = e => { kurOpt.sort = e.target.value; drawKur(); };
   $("#kQ").oninput = e => { kurOpt.q = e.target.value; const p = e.target.selectionStart; drawKur(); const q=$("#kQ"); q.focus(); q.setSelectionRange(p,p); };
   $("#kOpenAll").onclick = () => { res.teams.forEach(t=>kurOpen.add(t.code)); drawKur(); };
   $("#kCloseAll").onclick = () => { kurOpen.clear(); drawKur(); };
-  $("#btnKurExp").onclick = () => exportKur(res, list, kendList);
+  $("#btnKurExp").onclick = () => exportKur(res, list, kendList, agg);
+  requestAnimationFrame(fixSticky);
 }
 /* ---- pop up detail ---- */
 function showModal(title, html){ $("#mTitle").innerHTML = title; $("#mBody").innerHTML = html; $("#modal").classList.remove("hide"); }
@@ -671,19 +818,19 @@ function showDetail(d){
     const x = d.x, us = d.res.tu[x.team.code];
     showModal(`${esc(x.uraian)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">${esc(x.team.name)}</div>`,
       `<div class="mst"><span class="pill">Target Total: ${x.kontrak} ${esc(x.sat)}</span><span class="pill g">Total Realisasi: ${x.real} ${esc(x.sat)}</span><span class="pill r">Kurang: ${x.lack} ${esc(x.sat)}</span></div>
-      <div class="tw"><table><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${us.map(u => {
+      <div class="tw"><table><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Kondisi</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${us.map(u => {
         const has = x.per[u] !== null, lk = Math.max(0, x.kun[u] - (x.per[u] || 0));
-        return `<tr><td>${esc(u)}</td><td class="c">${x.kun[u]}</td><td class="c${(x.per[u]||0)<x.kun[u]?" rb":""}">${has ? x.per[u] : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:${lk?"var(--bad)":"var(--ok)"}">${lk}</b></td><td class="c">${has && x.bln[u] ? MONTHS[x.bln[u]-1] : "–"}</td><td>${esc(x.ku[u]) || '<span class="mut">—</span>'}</td></tr>`; }).join("")}
-        <tr class="tot"><td>TOTAL</td><td class="c">${x.kontrak}</td><td class="c">${x.real}</td><td class="c">${x.lack}</td><td colspan="2"></td></tr></tbody></table></div>`);
+        return `<tr><td>${esc(u)}</td><td class="c">${x.kun[u]}</td><td class="c${(x.per[u]||0)<x.kun[u]?" rb":""}">${has ? x.per[u] : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:${lk?"var(--bad)":"var(--ok)"}">${lk}</b></td><td class="c">${esc(x.kd[u]) || "–"}</td><td class="c">${has && x.bln[u] ? MONTHS[x.bln[u]-1] : "–"}</td><td>${esc(x.ku[u]) || '<span class="mut">—</span>'}</td></tr>`; }).join("")}
+        <tr class="tot"><td>TOTAL</td><td class="c">${x.kontrak}</td><td class="c">${x.real}</td><td class="c">${x.lack}</td><td colspan="3"></td></tr></tbody></table></div>`);
   } else {
     showModal(`${esc(d.title)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">${esc(d.sub)}</div>`,
       `<div class="mst"><span class="pill">Target Total: ${d.rows.reduce((a,c)=>a+c.kontrak,0)}</span><span class="pill g">Total Realisasi: ${d.rows.reduce((a,c)=>a+c.real,0)}</span><span class="pill r">Kurang: ${d.rows.reduce((a,c)=>a+c.lack,0)}</span></div>
-      <div class="tw"><table><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${d.rows.map(c =>
-        `<tr><td>${esc(c.unit)}</td><td class="c">${c.kontrak}</td><td class="c${(c.has?c.real:0)<c.kontrak?" rb":""}">${c.has ? c.real : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:var(--bad)">${c.lack}</b></td><td class="c">${c.has && c.bulan ? MONTHS[c.bulan-1] : "–"}</td><td>${esc(c.ket) || '<span class="mut">—</span>'}</td></tr>`).join("")}
-        ${d.rows.length>1?`<tr class="tot"><td>TOTAL</td><td class="c">${d.rows.reduce((a,c)=>a+c.kontrak,0)}</td><td class="c">${d.rows.reduce((a,c)=>a+c.real,0)}</td><td class="c">${d.rows.reduce((a,c)=>a+c.lack,0)}</td><td colspan="2"></td></tr>`:""}</tbody></table></div>`);
+      <div class="tw"><table><thead><tr><th>Unit</th><th>Target</th><th>Realisasi</th><th>Kurang</th><th>Kondisi</th><th>Data bulan</th><th>Keterangan</th></tr></thead><tbody>${d.rows.map(c =>
+        `<tr><td>${esc(c.unit)}</td><td class="c">${c.kontrak}</td><td class="c${(c.has?c.real:0)<c.kontrak?" rb":""}">${c.has ? c.real : '<span class="pill r">Belum ada data</span>'}</td><td class="c"><b style="color:var(--bad)">${c.lack}</b></td><td class="c">${esc(c.kond) || "–"}</td><td class="c">${c.has && c.bulan ? MONTHS[c.bulan-1] : "–"}</td><td>${esc(c.ket) || '<span class="mut">—</span>'}</td></tr>`).join("")}
+        ${d.rows.length>1?`<tr class="tot"><td>TOTAL</td><td class="c">${d.rows.reduce((a,c)=>a+c.kontrak,0)}</td><td class="c">${d.rows.reduce((a,c)=>a+c.real,0)}</td><td class="c">${d.rows.reduce((a,c)=>a+c.lack,0)}</td><td colspan="3"></td></tr>`:""}</tbody></table></div>`);
   }
 }
-async function exportKur(res, list, kendList){
+async function exportKur(res, list, kendList, agg){
   try{
     const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("Kekurangan", {views:[{showGridLines:false}]});
     const U = res.units; const nc = 8 + U.length + 1;
@@ -701,6 +848,23 @@ async function exportKur(res, list, kendList){
       const vals = [x.team.short,x.no,x.uraian,x.sat,x.kontrak,x.real,x.lack,x.cap,...U.map(u=>x.per[u]===null?"-":x.per[u]),x.ket];
       vals.forEach((v,i) => mbox(ws,r,2+i,r,2+i,v,{left:i===0||i===2||i===vals.length-1, fmt:i===7?"0.0%":undefined})); r++;
     }
+    // Sheet 2: rekap total uraian kekurangan + estimasi biaya
+    const w2 = wb.addWorksheet("Total Kekurangan", {views:[{showGridLines:false}]});
+    w2.columns = [{width:2},{width:6},{width:52},{width:8},{width:30},{width:10},{width:11},{width:13},{width:16},{width:16},{width:18},{width:18}];
+    mbox(w2,1,2,1,12,"REKAP TOTAL URAIAN KEKURANGAN (ESTIMASI BIAYA)",{border:false,bold:true,size:14});
+    mbox(w2,2,2,2,12,`${periodText(res.st)} | Unit: ${res.units.join(", ")}`,{border:false});
+    ["No","Uraian","Sat","Kurang per Team","Target","Realisasi","Total Kurang","Harga Satuan Min","Harga Satuan Maks","Est. Biaya Min","Est. Biaya Maks"].forEach((h,i) => mbox(w2,4,2+i,4,2+i,h,{head:true}));
+    let q = 5; const q0 = q;
+    agg.forEach((x,i) => {
+      mbox(w2,q,2,q,2,i+1); mbox(w2,q,3,q,3,x.uraian,{left:true}); mbox(w2,q,4,q,4,x.sat);
+      mbox(w2,q,5,q,5,x.teams.map(z=>`${z.code}: ${z.l}`).join(" · "),{left:true});
+      mbox(w2,q,6,q,6,x.kontrak); mbox(w2,q,7,q,7,x.real); mbox(w2,q,8,q,8,x.lack);
+      mbox(w2,q,9,q,9,x.c ? x.c[0] : "-",{fmt:"#,##0"}); mbox(w2,q,10,q,10,x.c ? x.c[1] : "-",{fmt:"#,##0"});
+      mbox(w2,q,11,q,11,x.c ? {formula:`H${q}*I${q}`} : "-",{fmt:"#,##0"}); mbox(w2,q,12,q,12,x.c ? {formula:`H${q}*J${q}`} : "-",{fmt:"#,##0"});
+      q++;
+    });
+    if (agg.length){ mbox(w2,q,2,q,10,"TOTAL ESTIMASI BIAYA",{tot:true}); mbox(w2,q,11,q,11,{formula:`SUM(K${q0}:K${q-1})`},{tot:true,fmt:"#,##0"}); mbox(w2,q,12,q,12,{formula:`SUM(L${q0}:L${q-1})`},{tot:true,fmt:"#,##0"}); q++; }
+    mbox(w2,q+1,2,q+1,12,"Catatan: harga adalah perkiraan rentang pasar Indonesia (Des 2026), belum termasuk ongkir/PPN.",{border:false,left:true});
     await download(wb, `Kekurangan_Alker_Sarana_${res.st.tahun}.xlsx`); toast("✔ File Excel berhasil dibuat");
   }catch(e){ console.error(e); toast("Gagal export: " + e.message, true); }
 }
@@ -710,7 +874,7 @@ async function exportKur(res, list, kendList){
   $("#mode").textContent = "● Menghubungkan…";
   if (innerWidth > 760){ $("#monDet").open = true; $("#kurDet").open = true; }
   $("#kurBody").addEventListener("click", e => { const b = e.target.closest("[data-kd]"); if (b) showDetail(KURD[+b.dataset.kd]); });
-  $("#kurBody").addEventListener("toggle", e => { const d = e.target; if (d.classList && d.classList.contains("tsec")) d.open ? kurOpen.add(d.dataset.t) : kurOpen.delete(d.dataset.t); }, true);
+  $("#kurBody").addEventListener("toggle", e => { const d = e.target; if (d.classList && d.classList.contains("tsec")) d.open ? kurOpen.add(d.dataset.t) : kurOpen.delete(d.dataset.t); requestAnimationFrame(fixSticky); }, true);
   $("#mClose").onclick = closeModal;
   $("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
