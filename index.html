@@ -553,7 +553,7 @@ function showFoto(u, lack){
   } else h += '<div class="note">Data harga dan standar belum tersedia untuk item ini.</div>';
   const g = encodeURIComponent((c && c[6]) || u);
   h += `<b style="font-size:13px">Contoh foto barang</b><div class="ph" id="phBox">Memuat foto…</div>
-    <div class="row" style="margin-top:10px"><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${g}">🔍 Google Gambar</a><a class="btn sec" target="_blank" rel="noopener" href="https://www.tokopedia.com/search?st=product&q=${g}">🛒 Cari di Tokopedia</a></div>
+    <div class="row" style="margin-top:10px"><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${g}">🔍 Google Gambar</a><a class="btn sec" target="_blank" rel="noopener" href="https://www.tokopedia.com/search?st=product&q=${g}">🛒 Cari di Tokopedia</a><a class="btn sec" target="_blank" rel="noopener" href="https://shopee.co.id/search?keyword=${g}">🛍️ Cari di Shopee</a></div>
     <div class="mut" style="font-size:12px;margin-top:8px">Foto otomatis berasal dari Wikimedia Commons dan bisa kurang spesifik; gunakan Google Gambar untuk foto sesuai standar. Harga adalah perkiraan, belum termasuk ongkir/PPN.</div>`;
   showModal(`${esc(u)}<div class="mut" style="font-weight:500;font-size:13px;margin-top:2px">Satuan: ${esc(sat)}</div>`, h);
   loadPhotos((c && c[5]) || u, $("#phBox"));
